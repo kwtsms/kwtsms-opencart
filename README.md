@@ -73,7 +73,7 @@ free API testing and credits that do not expire.
 ## Requirements
 
 - OpenCart 4.0.2.x or later (tested on 4.1.0.4), PHP 8.0 or later with curl and json.
-- A kwtSMS account (free test account, no papers): https://www.kwtsms.com/cportal/signup/
+- A kwtSMS account (free test account, no papers): https://www.kwtsms.com/cportal/signup/?utm_source=opencart&utm_medium=readme&utm_campaign=integrations
 
 ## Installation
 
