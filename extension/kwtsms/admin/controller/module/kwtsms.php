@@ -243,6 +243,8 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
             'sort_order'  => 0,
         ]);
 
+        $this->addOtpGuardEvents(); // 2026-12-03 16:41 +03 #1956: server-side OTP check
+
         // 3. Add permissions for sub-controllers
         $this->load->model('user/user_group');
 
@@ -375,6 +377,8 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->deleteEventByCode('kwtsms_cod_otp');
         $this->model_setting_event->deleteEventByCode('kwtsms_otp_register');
         $this->model_setting_event->deleteEventByCode('kwtsms_otp_login');
+        $this->model_setting_event->deleteEventByCode('kwtsms_otp_guard'); // 2026-12-03 16:41 +03 #1956
+        $this->model_setting_event->deleteEventByCode('kwtsms_otp_login_hold'); // 2026-12-03 16:41 +03 #1956
 
         // 3. Remove cron tasks
         $this->load->model('setting/cron');
@@ -510,11 +514,42 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
                 }
             }
 
+            $this->addOtpGuardEvents(); // 2026-12-03 16:41 +03 #1956: installs from 1.1.1 or older get the guard on the next Save
+
             $json['success'] = $this->language->get('text_success');
         }
 
         $this->response->addHeader('Content-Type: application/json');
         $this->response->setOutput(json_encode($json));
+    }
+
+    /**
+     * 2026-12-03 16:41 +03 #1956: register the server-side OTP events once (install, and Save for older installs).
+     * kwtsms_otp_guard refuses a COD confirm, a registration or a held login without a verified code;
+     * kwtsms_otp_login_hold holds a fresh login until its code is verified.
+     */
+    private function addOtpGuardEvents(): void {
+        $this->load->model('setting/event');
+        if (!$this->model_setting_event->getEventByCode('kwtsms_otp_guard')) {
+            $this->model_setting_event->addEvent([
+                'code'        => 'kwtsms_otp_guard',
+                'description' => 'kwtSMS: Check the OTP on the server (COD, registration, login)',
+                'trigger'     => 'catalog/controller/*/before',
+                'action'      => 'extension/kwtsms/module/kwtsms_otp.guard',
+                'status'      => 1,
+                'sort_order'  => 0,
+            ]);
+        }
+        if (!$this->model_setting_event->getEventByCode('kwtsms_otp_login_hold')) {
+            $this->model_setting_event->addEvent([
+                'code'        => 'kwtsms_otp_login_hold',
+                'description' => 'kwtSMS: Hold a new login until its OTP is verified',
+                'trigger'     => 'catalog/controller/account/login.login/after',
+                'action'      => 'extension/kwtsms/module/kwtsms_otp.loginHold',
+                'status'      => 1,
+                'sort_order'  => 0,
+            ]);
+        }
     }
 
     /**

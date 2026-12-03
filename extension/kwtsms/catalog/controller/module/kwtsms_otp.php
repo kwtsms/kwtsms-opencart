@@ -113,6 +113,10 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
 
             if ($result['valid']) {
                 $this->session->data['kwtsms_otp_verified'] = $normalized;
+                // 2026-12-03 16:41 +03 #1956: a code for the logged-in customer's own phone ends the login hold (see guard()).
+                if (($this->session->data['kwtsms_otp_login_pending'] ?? '') === $normalized) {
+                    $this->clearLoginPending();
+                }
                 $json['valid'] = true;
                 $json['message'] = $this->language->get('text_otp_success');
             } else {
@@ -233,14 +237,14 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
 
         try {
             if (!$this->config->get('module_kwtsms_status') || !$this->config->get('module_kwtsms_username') || !$this->config->get('module_kwtsms_otp_login_enabled')) {
-                $json['skip'] = true;
+                $json['skip'] = true; $this->clearLoginPending(); // 2026-12-03 16:41 +03 #1956: no OTP possible = login stays open (fail open, as before)
                 $this->outputJson($json);
                 return;
             }
 
             // Check if customer is logged in
             if (!$this->customer->isLogged()) {
-                $json['skip'] = true;
+                $json['skip'] = true; $this->clearLoginPending(); // 2026-12-03 16:41 +03 #1956: no OTP possible = login stays open (fail open, as before)
                 $this->outputJson($json);
                 return;
             }
@@ -250,7 +254,7 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
             $customer = $this->model_extension_kwtsms_module_kwtsms->getCustomerData($this->customer->getId());
 
             if (empty($customer['telephone'])) {
-                $json['skip'] = true;
+                $json['skip'] = true; $this->clearLoginPending(); // 2026-12-03 16:41 +03 #1956: no OTP possible = login stays open (fail open, as before)
                 $this->outputJson($json);
                 return;
             }
@@ -263,7 +267,7 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
             $normalized = $library->normalize($phone);
 
             if (!$library->verify($normalized)) {
-                $json['skip'] = true;
+                $json['skip'] = true; $this->clearLoginPending(); // 2026-12-03 16:41 +03 #1956: no OTP possible = login stays open (fail open, as before)
                 $this->outputJson($json);
                 return;
             }
@@ -304,13 +308,105 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
                 $json['phone'] = $normalized;
                 $json['resend_cooldown'] = (int)($this->config->get('module_kwtsms_otp_resend_cooldown') ?: 60);
             } else {
-                $json['skip'] = true; // Can't send OTP, let them in
+                $json['skip'] = true; $this->clearLoginPending(); // 2026-12-03 16:41 +03 #1956: no OTP possible = login stays open (fail open, as before) // Can't send OTP, let them in
             }
         } catch (\Throwable $e) {
-            $json['skip'] = true;
+            $json['skip'] = true; $this->clearLoginPending(); // 2026-12-03 16:41 +03 #1956: error = fail open, as before
         }
 
         $this->outputJson($json);
+    }
+
+    /**
+     * 2026-12-03 16:41 +03 #1956: server-side OTP check. Before this, kwtsms_otp_verified was set but never read, so a
+     * COD order, a registration or a login went through when the modal was skipped (direct POST, JS off).
+     * Event kwtsms_otp_guard, trigger catalog/controller/* /before (no space). Acts only on the main route (first call per
+     * request); a refused request is re-routed to blocked() (COD, register) or account/logout (login not yet verified).
+     */
+    public function guard(string &$route, array &$args): void {
+        // Only the requested route; child controllers (header, footer, modules) fire this event too. '|' = 4.0.0/4.0.1 separator.
+        $main = str_replace('|', '.', (string)($this->request->get['route'] ?? ''));
+        if ($main === '' || str_replace('|', '.', $route) !== $main) {
+            return;
+        }
+
+        if (!$this->config->get('module_kwtsms_status') || !$this->config->get('module_kwtsms_username')) {
+            return;
+        }
+
+        // Login: the customer is logged in by core first; until the code is verified only the OTP calls and logout pass.
+        $pending = $this->session->data['kwtsms_otp_login_pending'] ?? '';
+        if ($pending !== '') {
+            if (!$this->config->get('module_kwtsms_otp_login_enabled') || !$this->customer->isLogged()) {
+                $this->clearLoginPending();
+            } elseif (!in_array($main, ['extension/kwtsms/module/kwtsms_otp.verify', 'extension/kwtsms/module/kwtsms_otp.loginSendOtp', 'account/logout'], true)) {
+                $this->clearLoginPending();
+                $route = 'account/logout';
+                return;
+            }
+        }
+
+        if ($main === 'extension/opencart/payment/cod.confirm' && $this->config->get('module_kwtsms_cod_otp_enabled')) {
+            $phone = (string)($this->session->data['customer']['telephone'] ?? '');
+            if (!$this->otpVerifiedFor($phone)) {
+                $route = 'extension/kwtsms/module/kwtsms_otp.blocked';
+            }
+        } elseif ($main === 'account/register.register' && $this->config->get('module_kwtsms_otp_register_enabled')) {
+            $phone = trim((string)($this->request->post['telephone'] ?? ''));
+            if (!$this->otpVerifiedFor($phone)) {
+                $route = 'extension/kwtsms/module/kwtsms_otp.blocked';
+            }
+        }
+    }
+
+    /**
+     * 2026-12-03 16:41 +03 #1956: after a successful core login, hold the session until the OTP for the customer's phone is
+     * verified (guard()). Event kwtsms_otp_login_hold, trigger catalog/controller/account/login.login/after.
+     */
+    public function loginHold(string &$route, array &$args, mixed &$output): void {
+        if (!$this->config->get('module_kwtsms_status') || !$this->config->get('module_kwtsms_username') || !$this->config->get('module_kwtsms_otp_login_enabled')) {
+            return;
+        }
+        if (!$this->customer->isLogged()) {
+            return;
+        }
+        $this->load->model('extension/kwtsms/module/kwtsms');
+        $customer = $this->model_extension_kwtsms_module_kwtsms->getCustomerData($this->customer->getId());
+        $normalized = $this->normalizedPhone((string)($customer['telephone'] ?? ''));
+        if ($normalized !== '') {
+            $this->session->data['kwtsms_otp_login_pending'] = $normalized;
+        }
+    }
+
+    /** 2026-12-03 16:41 +03 #1956: answer for a COD confirm or a registration that guard() refused. */
+    public function blocked(): void {
+        $this->load->language('extension/kwtsms/module/kwtsms');
+        $this->outputJson(['error' => ['warning' => $this->language->get('text_otp_required')]]);
+    }
+
+    /** 2026-12-03 16:41 +03 #1956: true when no OTP applies to this phone (empty or not a valid number) or it was verified. */
+    private function otpVerifiedFor(string $phone): bool {
+        $normalized = $this->normalizedPhone($phone);
+        if ($normalized === '') {
+            return true; // the modal also skips: no number to send a code to
+        }
+        return ($this->session->data['kwtsms_otp_verified'] ?? '') === $normalized;
+    }
+
+    /** 2026-12-03 16:41 +03 #1956: normalized phone, or '' when empty or invalid (same library calls as send()). */
+    private function normalizedPhone(string $phone): string {
+        if (trim($phone) === '') {
+            return '';
+        }
+        require_once(DIR_EXTENSION . 'kwtsms/vendor/autoload.php');
+        $library = new \Opencart\System\Library\Extension\Kwtsms\Kwtsms($this->registry);
+        $normalized = (string)$library->normalize($phone);
+        return $library->verify($normalized) ? $normalized : '';
+    }
+
+    /** 2026-12-03 16:41 +03 #1956 */
+    private function clearLoginPending(): void {
+        unset($this->session->data['kwtsms_otp_login_pending']);
     }
 
     private function outputJson(array $json): void {
