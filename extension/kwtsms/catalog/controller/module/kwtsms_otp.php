@@ -386,9 +386,14 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
 
     /** 2026-12-03 16:41 +03 #1956: true when no OTP applies to this phone (empty or not a valid number) or it was verified. */
     private function otpVerifiedFor(string $phone): bool {
+        if (trim($phone) === '') {
+            return true; // the modal also skips: no number to send a code to
+        }
+        // 2026-12-05 00:26 +03 #1956: a phone that is given but fails validation is NOT verified (was: passed). Night Docker run found
+        // a number the empty coverage cache turned invalid went through COD and registration without a code.
         $normalized = $this->normalizedPhone($phone);
         if ($normalized === '') {
-            return true; // the modal also skips: no number to send a code to
+            return false;
         }
         return ($this->session->data['kwtsms_otp_verified'] ?? '') === $normalized;
     }

@@ -4,6 +4,7 @@
 
 ### Security
 - OTP for cash on delivery, registration and login is now checked on the server. An order, a sign-up or a login without the verified code is refused. Existing installs: open the module settings and click Save once.
+- A phone number that is entered but not valid no longer skips the OTP for cash on delivery and registration.
 
 ### Changed
 - Settings, templates, gateway login, campaigns and SMS log are kept when the module is uninstalled.
