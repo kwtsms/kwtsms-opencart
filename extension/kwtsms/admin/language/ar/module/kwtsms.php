@@ -1,4 +1,5 @@
 <?php
+// 2026-12-06 10:45 +03: Sender ID AR term (اسم المرسل), kwtsms-terms
 // Heading
 $_['heading_title']    = 'kwtSMS - بوابة الرسائل القصيرة';
 
@@ -18,7 +19,7 @@ $_['text_today']           = 'اليوم';
 $_['text_7_days']          = '7 أيام';
 $_['text_30_days']         = '30 يوم';
 $_['text_balance']         = 'الرصيد';
-$_['text_sender_id']       = 'معرف المرسل';
+$_['text_sender_id']       = 'اسم المرسل';
 $_['text_test_mode']       = 'وضع الاختبار';
 $_['text_gateway_status']  = 'البوابة';
 $_['text_global_status']   = 'الإضافة';
@@ -52,14 +53,14 @@ $_['help_admin_problem_statuses']   = 'حالات الطلب التي ترسل �
 // Gateway
 $_['entry_username']        = 'اسم المستخدم للـ API';
 $_['entry_password']        = 'كلمة المرور للـ API';
-$_['entry_sender_id']       = 'معرف المرسل';
+$_['entry_sender_id']       = 'اسم المرسل';
 $_['entry_country_code']    = 'رمز الدولة الافتراضي';
 $_['entry_debug']           = 'سجل التصحيح';
 $_['text_login']            = 'تسجيل الدخول';
 $_['text_logout']           = 'تسجيل الخروج';
 $_['text_reload']           = 'تحديث';
 $_['text_coverage']         = 'التغطية';
-$_['text_senderids']        = 'معرفات المرسل';
+$_['text_senderids']        = 'أسماء المرسل';
 $_['text_test_gateway']     = 'اختبار البوابة';
 $_['text_send_test']        = 'إرسال رسالة اختبار';
 $_['entry_test_phone']      = 'رقم الهاتف';
@@ -105,10 +106,10 @@ $_['text_clear_success']   = 'تم مسح السجل بنجاح.';
 $_['text_help_title']          = 'دليل إعداد kwtSMS';
 $_['text_help_step1_title']    = '1. إنشاء حساب kwtSMS';
 $_['text_help_step1_body']     = 'قم بزيارة kwtsms.com وسجل حسابا جديدا. ستحصل على بيانات الـ API (اسم المستخدم وكلمة المرور) بعد التسجيل.';
-$_['text_help_step2_title']    = '2. تسجيل معرف المرسل';
-$_['text_help_step2_body']     = 'اذهب الى لوحة تحكم kwtSMS وسجل معرف مرسل خاص. المعرف الافتراضي KWT-SMS للاختبار فقط. للاستخدام الفعلي تحتاج معرف مرسل خاص.';
+$_['text_help_step2_title']    = '2. تسجيل اسم المرسل';
+$_['text_help_step2_body']     = 'اذهب الى لوحة تحكم kwtSMS وسجل اسم مرسل خاص. اسم المرسل الافتراضي KWT-SMS للاختبار فقط. للاستخدام الفعلي تحتاج اسم مرسل خاص.';
 $_['text_help_step3_title']    = '3. إعداد البوابة';
-$_['text_help_step3_body']     = 'اذهب الى تبويب البوابة، أدخل اسم المستخدم وكلمة المرور، واضغط تسجيل الدخول. اختر معرف المرسل وحدد رمز الدولة الافتراضي.';
+$_['text_help_step3_body']     = 'اذهب الى تبويب البوابة، أدخل اسم المستخدم وكلمة المرور، واضغط تسجيل الدخول. اختر اسم المرسل وحدد رمز الدولة الافتراضي.';
 $_['text_help_step4_title']    = '4. تفعيل الإشعارات';
 $_['text_help_step4_body']     = 'اذهب الى الإعدادات، فعل الإضافة، حدد حالات الطلب التي ترسل إشعارات، وأضف أرقام هواتف المسؤولين.';
 $_['text_help_step5_title']    = '5. تخصيص القوالب';
@@ -119,7 +120,7 @@ $_['text_help_links_title']    = 'روابط مفيدة';
 $_['text_help_link_support']   = 'مركز دعم kwtSMS';
 $_['text_help_link_faq']       = 'الأسئلة الشائعة';
 $_['text_help_link_docs']      = 'وثائق الـ API';
-$_['text_help_link_senderid']  = 'مساعدة معرف المرسل';
+$_['text_help_link_senderid']  = 'مساعدة اسم المرسل';
 
 // Errors
 $_['error_permission']     = 'ليس لديك صلاحية لتعديل هذه الإضافة.';
@@ -161,7 +162,7 @@ $_['entry_otp_expiry']           = 'صلاحية الرمز (دقائق)';
 $_['entry_otp_max_per_phone']    = 'الحد الأقصى للطلبات لكل رقم/ساعة';
 $_['entry_otp_max_per_ip']       = 'الحد الأقصى للطلبات لكل IP/ساعة';
 $_['entry_otp_resend_cooldown']  = 'فترة انتظار إعادة الإرسال (ثواني)';
-$_['text_otp_sender_warning']    = 'لضمان توصيل رمز التحقق، استخدم معرف مرسل معاملات. معرفات المرسل الترويجية قد تحجب بفلتر عدم الإزعاج.';
+$_['text_otp_sender_warning']    = 'لضمان توصيل رمز التحقق، استخدم اسم مرسل إشعارات. أسماء المرسل الإعلانية قد تحجب بفلتر عدم الإزعاج.';
 $_['text_otp_settings']          = 'التحقق بالرمز عند الدفع عند الاستلام';
 
 // Login & Registration OTP
