@@ -8,6 +8,7 @@
 
 ### Changed
 - Settings, templates, gateway login, campaigns and SMS log are kept when the module is uninstalled.
+- Module colours are now theme variables with the same default look, so a store theme can restyle the settings page and the OTP pop-ups.
 
 ## [1.1.1] - 2026-11-07
 

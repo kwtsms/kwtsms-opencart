@@ -1,8 +1,10 @@
+{# 2026-12-06 08:22 +03: brand colours as tokens with today's values as fallback, so a store theme can override them; storefront modal body follows the store theme through Bootstrap vars, #2225 #}
+<style>:root{--kwtsms-orange:#FFA200;--kwtsms-blue:#79CCF2;--kwtsms-on-brand:#fff;}</style>
 <!-- kwtSMS OTP Verification Modal -->
 <div class="modal fade" id="kwtsms-otp-modal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <div class="modal-header" style="background-color: #FFA200; color: #fff;">
+      <div class="modal-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
         <h5 class="modal-title"><i class="fa-solid fa-shield-halved"></i> {{ text_otp_title }}</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
@@ -13,7 +15,7 @@
           <input type="text" id="kwtsms-otp-code" class="form-control form-control-lg text-center" maxlength="8" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]*" />
         </div>
         <div class="d-grid gap-2">
-          <button type="button" id="kwtsms-otp-verify-btn" class="btn btn-lg" style="background-color: #FFA200; color: #fff;">{{ text_otp_verify }}</button>
+          <button type="button" id="kwtsms-otp-verify-btn" class="btn btn-lg" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">{{ text_otp_verify }}</button>
           <button type="button" id="kwtsms-otp-resend-btn" class="btn btn-outline-secondary">{{ text_otp_resend }}</button>
         </div>
       </div>

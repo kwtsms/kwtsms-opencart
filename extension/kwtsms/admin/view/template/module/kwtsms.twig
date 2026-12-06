@@ -1,4 +1,6 @@
 {{ header }}
+{# 2026-12-06 08:22 +03: brand colours as tokens with today's values as fallback, so a store theme can override them; same in both modes, no host dark mode in OpenCart admin, #2225 #}
+<style>:root{--kwtsms-orange:#FFA200;--kwtsms-blue:#79CCF2;--kwtsms-on-brand:#fff;}</style>
 <div id="content">
   <div class="page-header">
     <div class="container-fluid">
@@ -52,11 +54,11 @@
           {# Today #}
           <div class="col-lg-4 mb-3">
             <div class="card">
-              <div class="card-header" style="background-color: #FFA200; color: #fff;">
+              <div class="card-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
                 <i class="fa-solid fa-calendar-day"></i> {{ text_today }}
               </div>
               <div class="card-body">
-                <span class="badge fs-6 px-3 py-2" style="background-color: #FFA200; color: #fff;" id="stat-today-sent">{{ text_sms_sent }}: {{ stats_today.sent }}</span>
+                <span class="badge fs-6 px-3 py-2" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);" id="stat-today-sent">{{ text_sms_sent }}: {{ stats_today.sent }}</span>
                 <span class="badge fs-6 px-3 py-2 bg-danger" id="stat-today-failed">{{ text_sms_failed }}: {{ stats_today.failed }}</span>
                 <span class="badge fs-6 px-3 py-2 bg-secondary" id="stat-today-skipped">{{ text_sms_skipped }}: {{ stats_today.skipped }}</span>
               </div>
@@ -65,11 +67,11 @@
           {# 7 Days #}
           <div class="col-lg-4 mb-3">
             <div class="card">
-              <div class="card-header" style="background-color: #FFA200; color: #fff;">
+              <div class="card-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
                 <i class="fa-solid fa-calendar-week"></i> {{ text_7_days }}
               </div>
               <div class="card-body">
-                <span class="badge fs-6 px-3 py-2" style="background-color: #FFA200; color: #fff;" id="stat-7days-sent">{{ text_sms_sent }}: {{ stats_7days.sent }}</span>
+                <span class="badge fs-6 px-3 py-2" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);" id="stat-7days-sent">{{ text_sms_sent }}: {{ stats_7days.sent }}</span>
                 <span class="badge fs-6 px-3 py-2 bg-danger" id="stat-7days-failed">{{ text_sms_failed }}: {{ stats_7days.failed }}</span>
                 <span class="badge fs-6 px-3 py-2 bg-secondary" id="stat-7days-skipped">{{ text_sms_skipped }}: {{ stats_7days.skipped }}</span>
               </div>
@@ -78,11 +80,11 @@
           {# 30 Days #}
           <div class="col-lg-4 mb-3">
             <div class="card">
-              <div class="card-header" style="background-color: #FFA200; color: #fff;">
+              <div class="card-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
                 <i class="fa-solid fa-calendar"></i> {{ text_30_days }}
               </div>
               <div class="card-body">
-                <span class="badge fs-6 px-3 py-2" style="background-color: #FFA200; color: #fff;" id="stat-30days-sent">{{ text_sms_sent }}: {{ stats_30days.sent }}</span>
+                <span class="badge fs-6 px-3 py-2" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);" id="stat-30days-sent">{{ text_sms_sent }}: {{ stats_30days.sent }}</span>
                 <span class="badge fs-6 px-3 py-2 bg-danger" id="stat-30days-failed">{{ text_sms_failed }}: {{ stats_30days.failed }}</span>
                 <span class="badge fs-6 px-3 py-2 bg-secondary" id="stat-30days-skipped">{{ text_sms_skipped }}: {{ stats_30days.skipped }}</span>
               </div>
@@ -164,7 +166,7 @@
       {# ============================================================ #}
       <div class="tab-pane fade" id="tab-settings">
         <div class="card mt-3">
-          <div class="card-header" style="background-color: #FFA200; color: #fff;">
+          <div class="card-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
             <i class="fa-solid fa-gear"></i> {{ tab_settings }}
           </div>
           <div class="card-body">
@@ -299,7 +301,7 @@
 
               {# Abandoned Cart Recovery #}
               <hr class="my-4"/>
-              <h5 style="color: #FFA200;"><i class="fa-solid fa-cart-shopping"></i> {{ text_abandoned_cart_settings }}</h5>
+              <h5 style="color: var(--kwtsms-orange, #FFA200);"><i class="fa-solid fa-cart-shopping"></i> {{ text_abandoned_cart_settings }}</h5>
 
               <div class="row mb-3">
                 <label class="col-sm-3 col-form-label fw-bold">{{ entry_abandoned_cart_enabled }}</label>
@@ -328,7 +330,7 @@
 
               {# COD OTP Verification #}
               <hr class="my-4"/>
-              <h5 style="color: #FFA200;"><i class="fa-solid fa-shield-halved"></i> {{ text_otp_settings }}</h5>
+              <h5 style="color: var(--kwtsms-orange, #FFA200);"><i class="fa-solid fa-shield-halved"></i> {{ text_otp_settings }}</h5>
               <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ text_otp_sender_warning }}</div>
 
               <div class="row mb-3">
@@ -383,7 +385,7 @@
 
               {# Login & Registration OTP #}
               <hr class="my-4"/>
-              <h5 style="color: #FFA200;"><i class="fa-solid fa-right-to-bracket"></i> {{ text_otp_auth_settings }}</h5>
+              <h5 style="color: var(--kwtsms-orange, #FFA200);"><i class="fa-solid fa-right-to-bracket"></i> {{ text_otp_auth_settings }}</h5>
 
               <div class="row mb-3">
                 <label class="col-sm-3 col-form-label fw-bold">{{ entry_otp_register_enabled }}</label>
@@ -421,7 +423,7 @@
           <div class="col-lg-6 mb-3">
             {# Logged-out: Login form #}
             <div class="card" id="gateway-login" {% if gateway_configured %}style="display:none;"{% endif %}>
-              <div class="card-header" style="background-color: #FFA200; color: #fff;">
+              <div class="card-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
                 <i class="fa-solid fa-right-to-bracket"></i> {{ text_login }}
               </div>
               <div class="card-body">
@@ -433,7 +435,7 @@
                   <label for="input-gw-password" class="form-label">{{ entry_password }}</label>
                   <input type="password" class="form-control" id="input-gw-password" autocomplete="off">
                 </div>
-                <button type="button" id="button-gateway-login" class="btn" style="background-color: #FFA200; color: #fff;">
+                <button type="button" id="button-gateway-login" class="btn" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
                   <i class="fa-solid fa-right-to-bracket"></i> {{ text_login }}
                 </button>
               </div>
@@ -486,7 +488,7 @@
           <div class="col-lg-6 mb-3">
             {# Gateway Settings #}
             <div class="card mb-3">
-              <div class="card-header" style="background-color: #FFA200; color: #fff;">
+              <div class="card-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
                 <i class="fa-solid fa-sliders"></i> {{ tab_gateway }} {{ tab_settings }}
               </div>
               <div class="card-body">
@@ -523,7 +525,7 @@
                     </div>
                     <small class="form-text text-muted">{{ help_debug }}</small>
                   </div>
-                  <button type="button" id="button-gateway-save" class="btn" style="background-color: #FFA200; color: #fff;">
+                  <button type="button" id="button-gateway-save" class="btn" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
                     <i class="fa-solid fa-floppy-disk"></i> {{ button_save }}
                   </button>
                 </form>
@@ -532,7 +534,7 @@
 
             {# Test Gateway #}
             <div class="card">
-              <div class="card-header" style="background-color: #79CCF2; color: #fff;">
+              <div class="card-header" style="background-color: var(--kwtsms-blue, #79CCF2); color: var(--kwtsms-on-brand, #fff);">
                 <i class="fa-solid fa-vial"></i> {{ text_test_gateway }}
               </div>
               <div class="card-body">
@@ -545,7 +547,7 @@
                   <label for="input-test-message" class="form-label">{{ entry_test_message }}</label>
                   <textarea class="form-control" id="input-test-message" rows="3"></textarea>
                 </div>
-                <button type="button" id="button-test-gateway" class="btn" style="background-color: #79CCF2; color: #fff;">
+                <button type="button" id="button-test-gateway" class="btn" style="background-color: var(--kwtsms-blue, #79CCF2); color: var(--kwtsms-on-brand, #fff);">
                   <i class="fa-solid fa-paper-plane"></i> {{ text_send_test }}
                 </button>
               </div>
@@ -560,12 +562,12 @@
       <div class="tab-pane fade" id="tab-templates">
 
         {# Order Notifications #}
-        <h5 class="mt-3 mb-3" style="color: #FFA200;"><i class="fa-solid fa-shopping-cart"></i> {{ text_template_category_order }}</h5>
+        <h5 class="mt-3 mb-3" style="color: var(--kwtsms-orange, #FFA200);"><i class="fa-solid fa-shopping-cart"></i> {{ text_template_category_order }}</h5>
 
         {% for template in templates %}
           {% if template.sort_order == 1 %}
             <div class="card mb-3">
-              <div class="card-header" style="background-color: #FFA200; color: #fff;">
+              <div class="card-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
                 <i class="fa-solid fa-comment-sms"></i> {{ template.name }}
               </div>
               <div class="card-body">
@@ -622,7 +624,7 @@
         {% for template in templates %}
           {% if template.sort_order >= 50 and template.sort_order < 100 %}
             <div class="card mb-3">
-              <div class="card-header" style="background-color: #FFA200; color: #fff;">
+              <div class="card-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
                 <i class="fa-solid fa-user-shield"></i> {{ template.name }}
               </div>
               <div class="card-body">
@@ -646,12 +648,12 @@
         {% endfor %}
 
         {# Customer Notifications (sort_order 100-199) #}
-        <h5 class="mt-4 mb-3" style="color: #FFA200;"><i class="fa-solid fa-user"></i> {{ text_template_category_customer }}</h5>
+        <h5 class="mt-4 mb-3" style="color: var(--kwtsms-orange, #FFA200);"><i class="fa-solid fa-user"></i> {{ text_template_category_customer }}</h5>
 
         {% for template in templates %}
           {% if template.sort_order >= 100 and template.sort_order < 200 %}
             <div class="card mb-3">
-              <div class="card-header" style="background-color: #79CCF2; color: #fff;">
+              <div class="card-header" style="background-color: var(--kwtsms-blue, #79CCF2); color: var(--kwtsms-on-brand, #fff);">
                 <i class="fa-solid fa-comment-sms"></i> {{ template.name }}
               </div>
               <div class="card-body">
@@ -675,12 +677,12 @@
         {% endfor %}
 
         {# Admin Alerts (sort_order 200+) #}
-        <h5 class="mt-4 mb-3" style="color: #FFA200;"><i class="fa-solid fa-bell"></i> {{ text_template_category_admin }}</h5>
+        <h5 class="mt-4 mb-3" style="color: var(--kwtsms-orange, #FFA200);"><i class="fa-solid fa-bell"></i> {{ text_template_category_admin }}</h5>
 
         {% for template in templates %}
           {% if template.sort_order >= 200 %}
             <div class="card mb-3">
-              <div class="card-header" style="background-color: #FFA200; color: #fff;">
+              <div class="card-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
                 <i class="fa-solid fa-bell"></i> {{ template.name }}
               </div>
               <div class="card-body">
@@ -712,7 +714,7 @@
 
         {# Send Campaign Card #}
         <div class="card mt-3 mb-4">
-          <div class="card-header" style="background-color: #FFA200; color: #fff;">
+          <div class="card-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
             <i class="fa-solid fa-paper-plane"></i> {{ text_send_campaign }}
           </div>
           <div class="card-body">
@@ -759,7 +761,7 @@
             <div class="row">
               <div class="col-sm-9 offset-sm-3">
                 <button type="button" id="btn-campaign-preview" class="btn btn-outline-primary me-2"><i class="fa-solid fa-eye"></i> {{ text_preview }}</button>
-                <button type="button" id="btn-campaign-send" class="btn" style="background-color:#FFA200;color:#fff;" disabled><i class="fa-solid fa-paper-plane"></i> {{ text_send_campaign }}</button>
+                <button type="button" id="btn-campaign-send" class="btn" style="background-color:var(--kwtsms-orange, #FFA200);color: var(--kwtsms-on-brand, #fff);" disabled><i class="fa-solid fa-paper-plane"></i> {{ text_send_campaign }}</button>
                 <div id="campaign-preview-result" class="mt-2"></div>
                 <div id="campaign-send-result" class="mt-2"></div>
               </div>
@@ -769,7 +771,7 @@
 
         {# Campaign History Card #}
         <div class="card">
-          <div class="card-header" style="background-color: #79CCF2; color: #fff;">
+          <div class="card-header" style="background-color: var(--kwtsms-blue, #79CCF2); color: var(--kwtsms-on-brand, #fff);">
             <i class="fa-solid fa-clock-rotate-left"></i> {{ text_campaign_history }}
           </div>
           <div class="card-body">
@@ -840,7 +842,7 @@
                     <input type="date" id="sms-filter-date-to" class="form-control form-control-sm">
                   </div>
                   <div class="col-auto">
-                    <button type="button" id="button-sms-filter" class="btn btn-sm" style="background-color: #FFA200; color: #fff;">
+                    <button type="button" id="button-sms-filter" class="btn btn-sm" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
                       <i class="fa-solid fa-filter"></i> {{ text_filter }}
                     </button>
                   </div>
@@ -913,7 +915,7 @@
                     <input type="date" id="debug-filter-date-to" class="form-control form-control-sm">
                   </div>
                   <div class="col-auto">
-                    <button type="button" id="button-debug-filter" class="btn btn-sm" style="background-color: #FFA200; color: #fff;">
+                    <button type="button" id="button-debug-filter" class="btn btn-sm" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
                       <i class="fa-solid fa-filter"></i> {{ text_filter }}
                     </button>
                   </div>
@@ -954,7 +956,7 @@
       {# ============================================================ #}
       <div class="tab-pane fade" id="tab-help">
         <div class="card mt-3">
-          <div class="card-header" style="background-color: #FFA200; color: #fff;">
+          <div class="card-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
             <i class="fa-solid fa-book-open"></i> {{ text_help_title }}
           </div>
           <div class="card-body">
@@ -986,7 +988,7 @@
         </div>
 
         <div class="card mt-3 mb-3">
-          <div class="card-header" style="background-color: #79CCF2; color: #fff;">
+          <div class="card-header" style="background-color: var(--kwtsms-blue, #79CCF2); color: var(--kwtsms-on-brand, #fff);">
             <i class="fa-solid fa-link"></i> {{ text_help_links_title }}
           </div>
           <div class="card-body">
@@ -1318,7 +1320,7 @@ $(document).ready(function() {
             var statusBadge = '';
             switch (row.status) {
               case 'sent':
-                statusBadge = '<span class="badge" style="background-color:#FFA200;color:#fff;">sent</span>';
+                statusBadge = '<span class="badge" style="background-color:var(--kwtsms-orange, #FFA200);color: var(--kwtsms-on-brand, #fff);">sent</span>';
                 break;
               case 'failed':
                 statusBadge = '<span class="badge bg-danger">failed</span>';
