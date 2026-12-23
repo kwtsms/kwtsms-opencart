@@ -4,8 +4,19 @@ namespace Opencart\Catalog\Controller\Extension\Kwtsms\Module;
 class KwtsmsCart extends \Opencart\System\Engine\Controller {
     /**
      * Cron handler: detect and send abandoned cart SMS reminders.
+     *
+     * OpenCart's cron runner passes the cron id and the command line needs no key. A web request
+     * to this route passes neither, so it needs the cron key.
      */
-    public function cron(): void {
+    public function cron(mixed $cronId = null): void {
+        if (empty($cronId) && !$this->isCommandLine() && !$this->hasCronKey()) {
+            $this->response->addHeader('HTTP/1.1 403 Forbidden');
+            $this->response->addHeader('Content-Type: text/plain; charset=utf-8');
+            $this->response->setOutput('kwtSMS: missing or wrong key. Copy the new cron URL from the kwtSMS module page in your store admin.');
+
+            return;
+        }
+
         try {
             if (!$this->config->get('module_kwtsms_status') || !$this->config->get('module_kwtsms_username') || !$this->config->get('module_kwtsms_abandoned_cart_enabled')) {
                 return;
@@ -33,13 +44,18 @@ class KwtsmsCart extends \Opencart\System\Engine\Controller {
                 $customerId = (int)$cart['customer_id'];
                 $cartHash = md5($customerId . '_' . ($cart['products_summary'] ?? '') . '_' . ($cart['cart_total'] ?? 0));
 
+                // One reminder per customer per 24 hours, however often the cart changes
+                if ($this->model_extension_kwtsms_module_kwtsms->hasRecentCartReminder($customerId)) {
+                    continue;
+                }
+
                 // Skip if already tracked
                 if ($this->model_extension_kwtsms_module_kwtsms->isCartAlreadyTracked($customerId, $cartHash)) {
                     continue;
                 }
 
                 $cartTotal = (float)($cart['cart_total'] ?? 0);
-                $productsSummary = substr($cart['products_summary'] ?? '', 0, 200);
+                $productsSummary = mb_substr($cart['products_summary'] ?? '', 0, 200, 'UTF-8');
 
                 // Track the abandoned cart
                 $trackId = $this->model_extension_kwtsms_module_kwtsms->trackAbandonedCart($customerId, $cartHash, $cartTotal, $productsSummary);
@@ -80,5 +96,16 @@ class KwtsmsCart extends \Opencart\System\Engine\Controller {
         } catch (\Throwable $e) {
             // Don't break cron
         }
+    }
+
+    private function hasCronKey(): bool {
+        $secret = (string)$this->config->get('kwtsms_cron_secret');
+        $key = $this->request->get['key'] ?? '';
+
+        return $secret !== '' && is_string($key) && hash_equals($secret, $key);
+    }
+
+    protected function isCommandLine(): bool {
+        return PHP_SAPI === 'cli';
     }
 }

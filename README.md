@@ -36,7 +36,8 @@ free API testing and credits that do not expire.
 ### Abandoned Cart Recovery
 - **Cron-based detection** of abandoned carts
 - Sends SMS reminder after configurable delay (default: 1 hour)
-- One SMS per cart (dedup via cart hash, no spam)
+- One SMS per cart (dedup via cart hash, no spam), and one per customer in 24 hours at most
+- OpenCart's cron job runs the reminders; the module page also shows a direct cron URL protected by a secret key
 - Configurable max sends per cron run
 
 ### Bulk SMS Campaigns
@@ -98,9 +99,20 @@ free API testing and credits that do not expire.
 1. Unzip the new `kwtsms.ocmod.zip`.
 2. Copy its contents over the `extension/kwtsms/` folder of your OpenCart (FTP or your host's file manager),
    replacing the files.
+3. Open the kwtSMS module page in the OpenCart admin once, so the SMS events match your OpenCart version. Do the
+   same after upgrading OpenCart itself.
 
 Your settings, templates and logs stay. Do not upgrade through **Extensions > Installer**: OpenCart asks you to
-uninstall the module first, and uninstalling deletes its settings.
+uninstall the module first, and uninstalling version 1.1.1 or older deletes its settings.
+
+#### After updating to 1.2.0
+
+- Open the kwtSMS module page once.
+- Check which alerts are switched on. On OpenCart 4.1 they start sending.
+- The abandoned cart cron address has a new form. If you call it directly, copy the new one from the module page.
+  OpenCart's own cron job and the command line need no change.
+- If you use OTP, open the module settings and click **Save** once.
+- If the new cron address field does not show, refresh the theme cache (admin **Dashboard**, gear button, **Theme**).
 
 ## Setup
 
@@ -153,7 +165,7 @@ SMS page holds 70 Arabic characters, against 160 English ones.
 
 - 20 PHP files + 3 Twig templates
 - 8 database tables
-- 9 OpenCart events
+- 11 OpenCart events
 - 2 cron jobs (daily sync + abandoned cart)
 - 24 SMS templates (EN + AR)
 - 7 admin tabs

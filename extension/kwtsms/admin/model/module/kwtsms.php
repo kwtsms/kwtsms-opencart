@@ -106,8 +106,8 @@ class Kwtsms extends \Opencart\System\Engine\Model {
             INDEX `idx_status` (`status`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
 
-        // 2026-11-08 00:36 +03: copy of the module settings, kept across uninstall (OpenCart core deletes module_kwtsms settings
-        // BEFORE it calls our uninstall, so they are copied here on every save). Task opencart-keep-settings.
+        // Copy of the module settings, kept across uninstall (OpenCart core deletes module_kwtsms settings
+        // BEFORE it calls our uninstall, so they are copied here on every save).
         $this->db->query("CREATE TABLE IF NOT EXISTS `" . DB_PREFIX . "kwtsms_settings_backup` (
             `id` INT NOT NULL,
             `data` MEDIUMTEXT NOT NULL,
@@ -117,7 +117,7 @@ class Kwtsms extends \Opencart\System\Engine\Model {
     }
 
     /**
-     * Keep a copy of the module settings (restored by install() after an uninstall). 2026-11-08 00:36 +03.
+     * Keep a copy of the module settings (restored by install() after an uninstall).
      */
     public function backupSettings(array $settings): void {
         if (!$settings) {
@@ -128,7 +128,7 @@ class Kwtsms extends \Opencart\System\Engine\Model {
     }
 
     /**
-     * The kept copy of the module settings, or an empty array. 2026-11-08 00:36 +03.
+     * The kept copy of the module settings, or an empty array.
      */
     public function getSettingsBackup(): array {
         $exists = $this->db->query("SHOW TABLES LIKE '" . $this->db->escape(DB_PREFIX . "kwtsms_settings_backup") . "'");
@@ -141,8 +141,8 @@ class Kwtsms extends \Opencart\System\Engine\Model {
     }
 
     /**
-     * Drop the temporary kwtSMS tables. 2026-11-08 00:34 +03: the SMS log, gateway login and templates are kept so an uninstall
-     * (OpenCart's upgrade path) loses nothing (Boss 2026-11-08 00:32, task opencart-keep-settings).
+     * Drop the temporary kwtSMS tables. The SMS log, gateway login and templates are kept so an uninstall
+     * (OpenCart's upgrade path) loses nothing.
      */
     public function uninstall(): void {
         $this->db->query("DROP TABLE IF EXISTS `" . DB_PREFIX . "kwtsms_debug_log`");
@@ -442,5 +442,17 @@ class Kwtsms extends \Opencart\System\Engine\Model {
             `reset_at` = NOW()
             WHERE `product_id` = '" . (int)$productId . "'
             AND `reset_at` IS NULL");
+    }
+
+    /**
+     * Set the trigger of one of this extension's events. Status and sort order stay as they are.
+     *
+     * @param string $code
+     * @param string $trigger
+     */
+    public function setEventTrigger(string $code, string $trigger): void {
+        $this->db->query("UPDATE `" . DB_PREFIX . "event` SET
+            `trigger` = '" . $this->db->escape($trigger) . "'
+            WHERE `code` = '" . $this->db->escape($code) . "'");
     }
 }

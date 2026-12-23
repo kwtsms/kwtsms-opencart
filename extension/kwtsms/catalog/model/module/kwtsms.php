@@ -122,7 +122,9 @@ class Kwtsms extends \Opencart\System\Engine\Model {
      * @return string Message with placeholders replaced
      */
     public function replacePlaceholders(string $template, array $data): string {
-        $customerName = trim(($data['firstname'] ?? '') . ' ' . ($data['lastname'] ?? ''));
+        $clean = \Opencart\System\Library\Extension\Kwtsms\Kwtsms::class;
+        $customerName = $clean::cleanName(($data['firstname'] ?? '') . ' ' . ($data['lastname'] ?? ''));
+        $productsSummary = implode(', ', array_filter(array_map([$clean, 'cleanTitle'], explode(', ', (string)($data['products_summary'] ?? ''))), 'strlen'));
         $storeName = !empty($data['store_name']) ? $data['store_name'] : $this->config->get('config_name');
 
         $orderTotal = '';
@@ -139,13 +141,13 @@ class Kwtsms extends \Opencart\System\Engine\Model {
             '{date}'              => date('Y-m-d H:i'),
             '{customer_email}'    => $data['email'] ?? '',
             '{customer_phone}'    => $data['telephone'] ?? '',
-            '{product_name}'      => $data['product_name'] ?? '',
-            '{product_model}'     => $data['product_model'] ?? '',
+            '{product_name}'      => $clean::cleanTitle($data['product_name'] ?? ''),
+            '{product_model}'     => $clean::cleanTitle($data['product_model'] ?? ''),
             '{product_quantity}'  => $data['product_quantity'] ?? '',
             '{stock_threshold}'   => $data['stock_threshold'] ?? '',
             '{rating}'            => $data['rating'] ?? '',
             '{return_reason}'     => $data['return_reason'] ?? '',
-            '{products_summary}'  => $data['products_summary'] ?? '',
+            '{products_summary}'  => $productsSummary,
         ];
 
         return str_replace(array_keys($placeholders), array_values($placeholders), $template);
@@ -475,6 +477,19 @@ class Kwtsms extends \Opencart\System\Engine\Model {
     }
 
     /**
+     * Whether a reminder was sent to this customer in the last 24 hours.
+     */
+    public function hasRecentCartReminder(int $customerId): bool {
+        $query = $this->db->query("SELECT id FROM `" . DB_PREFIX . "kwtsms_abandoned_carts`
+            WHERE customer_id = " . (int)$customerId . "
+            AND status = 'sent'
+            AND sent_at > DATE_SUB(NOW(), INTERVAL 24 HOUR)
+            LIMIT 1");
+
+        return $query->num_rows > 0;
+    }
+
+    /**
      * Record a newly detected abandoned cart.
      *
      * @param int $customerId
@@ -488,7 +503,7 @@ class Kwtsms extends \Opencart\System\Engine\Model {
             customer_id = " . (int)$customerId . ",
             cart_hash = '" . $this->db->escape($cartHash) . "',
             cart_total = " . (float)$cartTotal . ",
-            products_summary = '" . $this->db->escape(substr($productsSummary, 0, 255)) . "',
+            products_summary = '" . $this->db->escape(mb_substr($productsSummary, 0, 255, 'UTF-8')) . "',
             status = 'detected',
             detected_at = NOW(),
             created_at = NOW()");

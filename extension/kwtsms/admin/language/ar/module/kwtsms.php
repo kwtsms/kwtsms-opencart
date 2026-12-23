@@ -1,7 +1,6 @@
 <?php
-// 2026-12-06 10:45 +03: Sender ID AR term (اسم المرسل), kwtsms-terms
 // Heading
-$_['heading_title']    = 'kwtSMS - بوابة الرسائل القصيرة';
+$_['heading_title']    = 'kwtSMS - بوابة الإرسال';
 
 // Tabs
 $_['tab_dashboard']    = 'لوحة التحكم';
@@ -20,7 +19,7 @@ $_['text_7_days']          = '7 أيام';
 $_['text_30_days']         = '30 يوم';
 $_['text_balance']         = 'الرصيد';
 $_['text_sender_id']       = 'اسم المرسل';
-$_['text_test_mode']       = 'وضع الاختبار';
+$_['text_test_mode']       = 'الإرسال التجريبي';
 $_['text_gateway_status']  = 'البوابة';
 $_['text_global_status']   = 'الإضافة';
 $_['text_debug_status']    = 'سجل التصحيح';
@@ -37,14 +36,14 @@ $_['text_credits']         = 'رصيد';
 
 // Settings
 $_['entry_status']                  = 'تفعيل الإضافة';
-$_['entry_test_mode']               = 'وضع الاختبار';
+$_['entry_test_mode']               = 'الإرسال التجريبي';
 $_['entry_admin_phones']            = 'أرقام هواتف المسؤولين';
 $_['entry_customer_statuses']       = 'حالات إشعار العميل';
 $_['entry_admin_paid_statuses']     = 'حالات الطلب المدفوع للمسؤول';
 $_['entry_admin_problem_statuses']  = 'حالات المشاكل للمسؤول';
 $_['help_status']                   = 'تفعيل أو تعطيل إرسال الرسائل القصيرة بشكل عام.';
-$_['help_test_mode']                = 'عند التفعيل، يتم إرسال الرسائل بوضع الاختبار (لا توصيل للهواتف، الرصيد قابل للاسترداد).';
-// 2026-11-05 10:13 +03: example numbers replaced with the placeholder 965XXXXXXXX (sample numbers belong to real people), int-testnumber.
+$_['help_test_mode']                = 'عند التفعيل، يتم إرسال الرسائل بالإرسال التجريبي (لا توصيل للهواتف، الرصيد قابل للاسترداد).';
+// Example numbers use the placeholder 965XXXXXXXX, never a sample number
 $_['help_admin_phones']             = 'أرقام الهواتف مفصولة بفواصل لاستقبال تنبيهات المسؤول (مثال: 965XXXXXXXX,965XXXXXXXX).';
 $_['help_customer_statuses']        = 'حالات الطلب التي ترسل رسالة قصيرة للعميل.';
 $_['help_admin_paid_statuses']      = 'حالات الطلب التي ترسل رسالة "طلب مدفوع جديد" للمسؤول.';
@@ -115,7 +114,7 @@ $_['text_help_step4_body']     = 'اذهب الى الإعدادات، فعل ا
 $_['text_help_step5_title']    = '5. تخصيص القوالب';
 $_['text_help_step5_body']     = 'اذهب الى القوالب لتعديل نص الرسالة لكل نوع إشعار. استخدم المتغيرات مثل {order_id} و {customer_name}.';
 $_['text_help_step6_title']    = '6. الاختبار';
-$_['text_help_step6_body']     = 'فعل وضع الاختبار في الإعدادات، ثم استخدم ميزة اختبار البوابة لإرسال رسالة اختبار. تحقق من السجلات للتأكيد.';
+$_['text_help_step6_body']     = 'فعل الإرسال التجريبي في الإعدادات، ثم استخدم ميزة اختبار البوابة لإرسال رسالة اختبار. تحقق من السجلات للتأكيد.';
 $_['text_help_links_title']    = 'روابط مفيدة';
 $_['text_help_link_support']   = 'مركز دعم kwtSMS';
 $_['text_help_link_faq']       = 'الأسئلة الشائعة';
@@ -194,4 +193,11 @@ $_['entry_abandoned_cart_enabled']   = 'رسائل السلة المتروكة';
 $_['help_abandoned_cart_enabled']    = 'إرسال تذكيرات للعملاء الذين تركوا منتجات في سلة التسوق.';
 $_['entry_abandoned_cart_delay']     = 'التأخير قبل الإرسال (دقائق)';
 $_['entry_abandoned_cart_max']       = 'الحد الأقصى للرسائل لكل تشغيل';
+$_['entry_abandoned_cart_cron']      = 'رابط Cron للسلة المتروكة';
+$_['help_abandoned_cart_cron']       = 'المهمة المجدولة (Cron) في OpenCart تشغل التذكيرات تلقائيا. استخدم هذا الرابط فقط لتشغيلها مباشرة، ولا تشاركه مع أحد.';
 $_['text_abandoned_cart_settings']   = 'استرجاع السلة المتروكة';
+
+$_['text_extension'] = 'الإضافات';
+$_['text_gateway_settings'] = 'إعدادات البوابة';
+$_['text_digits'] = 'أرقام';
+$_['help_test_phone'] = 'افصل بين الأرقام بفاصلة.';
