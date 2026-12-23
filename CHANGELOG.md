@@ -4,6 +4,8 @@
 
 ### Fixed
 - Names and texts with apostrophes, quotes and & are sent as typed.
+- OpenCart 4.1: order status, new customer, review, return and low stock SMS are now sent. After updating, open the
+  kwtSMS module page once. Check which alerts are switched on, because they start sending.
 
 ### Security
 - Arabic: Sender ID wording matches the kwtSMS portal.

@@ -2,6 +2,16 @@
 namespace Opencart\Admin\Controller\Extension\Kwtsms\Module;
 
 class Kwtsms extends \Opencart\System\Engine\Controller {
+    /** Model events: event code => [model route, method] */
+    private const MODEL_EVENTS = [
+        'kwtsms_order_status'       => ['checkout/order', 'addHistory'],
+        'kwtsms_customer_register'  => ['account/customer', 'addCustomer'],
+        'kwtsms_admin_new_customer' => ['account/customer', 'addCustomer'],
+        'kwtsms_low_stock'          => ['checkout/order', 'addHistory'],
+        'kwtsms_new_review'         => ['catalog/review', 'addReview'],
+        'kwtsms_return_request'     => ['account/returns', 'addReturn'],
+    ];
+
     /**
      * Main page render. Loads all data for the 6-tab admin UI.
      */
@@ -35,6 +45,9 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->load->model('setting/setting');
         $this->model_extension_kwtsms_module_kwtsms->backupSettings($this->model_setting_setting->getSetting('module_kwtsms'));
         $this->load->model('localisation/order_status');
+
+        // An upgrade by file copy runs no code, so the event rows are corrected here
+        $this->repairModelEvents();
 
         // Action URLs
         $data['save'] = $this->url->link('extension/kwtsms/module/kwtsms.save', 'user_token=' . $this->session->data['user_token']);
@@ -165,7 +178,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->addEvent([
             'code'        => 'kwtsms_order_status',
             'description' => 'kwtSMS: Send SMS on order status change',
-            'trigger'     => 'catalog/model/checkout/order/addHistory/after',
+            'trigger'     => $this->modelEventTrigger('kwtsms_order_status'),
             'action'      => 'extension/kwtsms/module/kwtsms.orderStatusChange',
             'status'      => 1,
             'sort_order'  => 0,
@@ -174,7 +187,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->addEvent([
             'code'        => 'kwtsms_customer_register',
             'description' => 'kwtSMS: Send welcome SMS on customer registration',
-            'trigger'     => 'catalog/model/account/customer/addCustomer/after',
+            'trigger'     => $this->modelEventTrigger('kwtsms_customer_register'),
             'action'      => 'extension/kwtsms/module/kwtsms_customer.customerRegistered',
             'status'      => 1,
             'sort_order'  => 0,
@@ -183,7 +196,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->addEvent([
             'code'        => 'kwtsms_admin_new_customer',
             'description' => 'kwtSMS: Admin alert on new customer registration',
-            'trigger'     => 'catalog/model/account/customer/addCustomer/after',
+            'trigger'     => $this->modelEventTrigger('kwtsms_admin_new_customer'),
             'action'      => 'extension/kwtsms/module/kwtsms_customer.adminNewCustomer',
             'status'      => 1,
             'sort_order'  => 1,
@@ -192,7 +205,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->addEvent([
             'code'        => 'kwtsms_low_stock',
             'description' => 'kwtSMS: Check low stock after order',
-            'trigger'     => 'catalog/model/checkout/order/addHistory/after',
+            'trigger'     => $this->modelEventTrigger('kwtsms_low_stock'),
             'action'      => 'extension/kwtsms/module/kwtsms_product.checkLowStock',
             'status'      => 1,
             'sort_order'  => 1,
@@ -201,7 +214,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->addEvent([
             'code'        => 'kwtsms_new_review',
             'description' => 'kwtSMS: Admin alert on new product review',
-            'trigger'     => 'catalog/model/catalog/review/addReview/after',
+            'trigger'     => $this->modelEventTrigger('kwtsms_new_review'),
             'action'      => 'extension/kwtsms/module/kwtsms_product.reviewSubmitted',
             'status'      => 1,
             'sort_order'  => 0,
@@ -210,7 +223,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->addEvent([
             'code'        => 'kwtsms_return_request',
             'description' => 'kwtSMS: Admin alert on return request',
-            'trigger'     => 'catalog/model/account/returns/addReturn/after',
+            'trigger'     => $this->modelEventTrigger('kwtsms_return_request'),
             'action'      => 'extension/kwtsms/module/kwtsms_return.returnRequested',
             'status'      => 1,
             'sort_order'  => 0,
@@ -515,12 +528,36 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
             }
 
             $this->addOtpGuardEvents(); // 2026-12-03 16:41 +03 #1956: installs from 1.1.1 or older get the guard on the next Save
+            $this->repairModelEvents();
 
             $json['success'] = $this->language->get('text_success');
         }
 
         $this->response->addHeader('Content-Type: application/json');
         $this->response->setOutput(json_encode($json));
+    }
+
+    /**
+     * Trigger string for one of the model events, in the form this OpenCart version fires:
+     * 4.0.2.x uses model/route/method, 4.1.0.0 and later use model/route.method.
+     */
+    private function modelEventTrigger(string $code): string {
+        [$route, $method] = self::MODEL_EVENTS[$code];
+        $separator = version_compare(VERSION, '4.1.0.0', '>=') ? '.' : '/';
+
+        return 'catalog/model/' . $route . $separator . $method . '/after';
+    }
+
+    /**
+     * Rows written by an earlier release (or before an OpenCart upgrade) may hold the other
+     * form, which never fires. Correct only the trigger, so enabled/disabled is kept.
+     */
+    private function repairModelEvents(): void {
+        $this->load->model('extension/kwtsms/module/kwtsms');
+
+        foreach (array_keys(self::MODEL_EVENTS) as $code) {
+            $this->model_extension_kwtsms_module_kwtsms->setEventTrigger($code, $this->modelEventTrigger($code));
+        }
     }
 
     /**

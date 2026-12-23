@@ -443,4 +443,16 @@ class Kwtsms extends \Opencart\System\Engine\Model {
             WHERE `product_id` = '" . (int)$productId . "'
             AND `reset_at` IS NULL");
     }
+
+    /**
+     * Set the trigger of one of this extension's events. Status and sort order stay as they are.
+     *
+     * @param string $code
+     * @param string $trigger
+     */
+    public function setEventTrigger(string $code, string $trigger): void {
+        $this->db->query("UPDATE `" . DB_PREFIX . "event` SET
+            `trigger` = '" . $this->db->escape($trigger) . "'
+            WHERE `code` = '" . $this->db->escape($code) . "'");
+    }
 }

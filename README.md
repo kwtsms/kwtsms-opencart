@@ -98,6 +98,8 @@ free API testing and credits that do not expire.
 1. Unzip the new `kwtsms.ocmod.zip`.
 2. Copy its contents over the `extension/kwtsms/` folder of your OpenCart (FTP or your host's file manager),
    replacing the files.
+3. Open the kwtSMS module page in the OpenCart admin once, so the SMS events match your OpenCart version. Do the
+   same after upgrading OpenCart itself.
 
 Your settings, templates and logs stay. Do not upgrade through **Extensions > Installer**: OpenCart asks you to
 uninstall the module first, and uninstalling deletes its settings.
