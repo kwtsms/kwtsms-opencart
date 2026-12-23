@@ -740,6 +740,11 @@ class Kwtsms {
      * Log an SMS entry to the kwtsms_sms_log table.
      */
     private function smsLog(array $data): void {
+        // A verification code works for minutes: the log must not show it.
+        if (($data['event_type'] ?? '') === 'otp_verification') {
+            $data['message'] = preg_replace('/\d{4,}/', '***', $data['message'] ?? '') ?? '***';
+        }
+
         $this->db->query("INSERT INTO `" . DB_PREFIX . "kwtsms_sms_log` SET
             `batch_id` = '" . $this->db->escape($data['batch_id'] ?? '') . "',
             `order_id` = " . (int)($data['order_id'] ?? 0) . ",
