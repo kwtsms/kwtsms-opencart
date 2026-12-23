@@ -616,10 +616,10 @@
                     </div>
                     <div class="row mt-1">
                       <div class="col-md-6">
-                        <textarea name="templates[{{ template.id }}][body_en]" class="form-control form-control-sm" rows="2" dir="ltr" placeholder="(use default)">{{ template.body_en }}</textarea>
+                        <textarea name="templates[{{ template.id }}][body_en]" class="form-control form-control-sm" rows="2" dir="ltr" placeholder="{{ text_use_default }}">{{ template.body_en }}</textarea>
                       </div>
                       <div class="col-md-6">
-                        <textarea name="templates[{{ template.id }}][body_ar]" class="form-control form-control-sm" rows="2" dir="rtl" placeholder="(use default)">{{ template.body_ar }}</textarea>
+                        <textarea name="templates[{{ template.id }}][body_ar]" class="form-control form-control-sm" rows="2" dir="rtl" placeholder="{{ text_use_default }}">{{ template.body_ar }}</textarea>
                       </div>
                     </div>
                   </div>
@@ -831,7 +831,7 @@
                       <option value="sent">{{ text_sms_sent }}</option>
                       <option value="failed">{{ text_sms_failed }}</option>
                       <option value="skipped">{{ text_sms_skipped }}</option>
-                      <option value="queued">Queued</option>
+                      <option value="queued">{{ text_sms_queued }}</option>
                     </select>
                   </div>
                   <div class="col-auto">
@@ -1111,7 +1111,7 @@ $(document).ready(function() {
       },
       error: function() {
         btn.prop('disabled', false);
-        showAlert('danger', 'An error occurred. Please try again.');
+        showAlert('danger', '{{ error_generic|escape('js') }}');
       }
     });
   });
@@ -1155,7 +1155,7 @@ $(document).ready(function() {
       },
       error: function() {
         btn.prop('disabled', false);
-        showAlert('danger', 'An error occurred. Please try again.');
+        showAlert('danger', '{{ error_generic|escape('js') }}');
       }
     });
   });
@@ -1192,7 +1192,7 @@ $(document).ready(function() {
       },
       error: function() {
         btn.prop('disabled', false);
-        showAlert('danger', 'An error occurred. Please try again.');
+        showAlert('danger', '{{ error_generic|escape('js') }}');
       }
     });
   });
@@ -1230,7 +1230,7 @@ $(document).ready(function() {
       },
       error: function() {
         btn.prop('disabled', false);
-        showAlert('danger', 'An error occurred. Please try again.');
+        showAlert('danger', '{{ error_generic|escape('js') }}');
       }
     });
   });
@@ -1264,7 +1264,7 @@ $(document).ready(function() {
       },
       error: function() {
         btn.prop('disabled', false);
-        showAlert('danger', 'An error occurred. Please try again.');
+        showAlert('danger', '{{ error_generic|escape('js') }}');
       }
     });
   });
@@ -1307,7 +1307,7 @@ $(document).ready(function() {
       },
       error: function() {
         btn.prop('disabled', false);
-        showAlert('danger', 'An error occurred. Please try again.');
+        showAlert('danger', '{{ error_generic|escape('js') }}');
       }
     });
   });
@@ -1343,16 +1343,16 @@ $(document).ready(function() {
             var statusBadge = '';
             switch (row.status) {
               case 'sent':
-                statusBadge = '<span class="badge" style="background-color:var(--kwtsms-orange, #FFA200);color: var(--kwtsms-on-brand, #fff);">sent</span>';
+                statusBadge = '<span class="badge" style="background-color:var(--kwtsms-orange, #FFA200);color: var(--kwtsms-on-brand, #fff);">{{ text_sms_sent|escape('js') }}</span>';
                 break;
               case 'failed':
-                statusBadge = '<span class="badge bg-danger">failed</span>';
+                statusBadge = '<span class="badge bg-danger">{{ text_sms_failed|escape('js') }}</span>';
                 break;
               case 'skipped':
-                statusBadge = '<span class="badge bg-secondary">skipped</span>';
+                statusBadge = '<span class="badge bg-secondary">{{ text_sms_skipped|escape('js') }}</span>';
                 break;
               case 'queued':
-                statusBadge = '<span class="badge bg-info text-dark">queued</span>';
+                statusBadge = '<span class="badge bg-info text-dark">{{ text_sms_queued|escape('js') }}</span>';
                 break;
               default:
                 statusBadge = '<span class="badge bg-secondary">' + (row.status || '') + '</span>';
@@ -1379,7 +1379,7 @@ $(document).ready(function() {
         renderPagination('#sms-log-pagination', json.page, json.pages, function(p) { loadSmsLog(p); });
       },
       error: function() {
-        showAlert('danger', 'Failed to load SMS log.');
+        showAlert('danger', '{{ error_load|escape('js') }}');
       }
     });
   }
@@ -1447,7 +1447,7 @@ $(document).ready(function() {
         renderPagination('#debug-log-pagination', json.page, json.pages, function(p) { loadDebugLog(p); });
       },
       error: function() {
-        showAlert('danger', 'Failed to load debug log.');
+        showAlert('danger', '{{ error_load|escape('js') }}');
       }
     });
   }
@@ -1482,7 +1482,7 @@ $(document).ready(function() {
       },
       error: function() {
         btn.prop('disabled', false);
-        showAlert('danger', 'An error occurred. Please try again.');
+        showAlert('danger', '{{ error_generic|escape('js') }}');
       }
     });
   });
@@ -1513,7 +1513,7 @@ $(document).ready(function() {
       },
       error: function() {
         btn.prop('disabled', false);
-        showAlert('danger', 'An error occurred. Please try again.');
+        showAlert('danger', '{{ error_generic|escape('js') }}');
       }
     });
   });
@@ -1547,7 +1547,7 @@ $(document).ready(function() {
         }
       },
       error: function() {
-        showAlert('danger', 'Request failed.');
+        showAlert('danger', '{{ error_generic|escape('js') }}');
       }
     });
   });
@@ -1733,7 +1733,7 @@ $(document).ready(function() {
       },
       error: function() {
         btn.prop('disabled', false);
-        $('#campaign-preview-result').html('<div class="alert alert-danger mb-0">An error occurred. Please try again.</div>');
+        $('#campaign-preview-result').html('<div class="alert alert-danger mb-0">{{ error_generic|escape('js') }}</div>');
       }
     });
   });
@@ -1791,7 +1791,7 @@ $(document).ready(function() {
       },
       error: function() {
         btn.prop('disabled', false);
-        $('#campaign-send-result').html('<div class="alert alert-danger mb-0">An error occurred. Please try again.</div>');
+        $('#campaign-send-result').html('<div class="alert alert-danger mb-0">{{ error_generic|escape('js') }}</div>');
       }
     });
   });
@@ -1846,7 +1846,7 @@ $(document).ready(function() {
         renderPagination('#campaign-history-pagination', json.page, json.pages, function(p) { loadCampaignHistory(p); });
       },
       error: function() {
-        showAlert('danger', 'Failed to load campaign history.');
+        showAlert('danger', '{{ error_load|escape('js') }}');
       }
     });
   }

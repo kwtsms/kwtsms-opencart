@@ -6,7 +6,7 @@
     <div class="modal-content">
       <div class="modal-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
         <h5 class="modal-title"><i class="fa-solid fa-shield-halved"></i> {{ text_otp_title }}</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" style="margin: 0; margin-inline-start: auto;"></button>
       </div>
       <div class="modal-body">
         <div id="kwtsms-otp-auth-status" class="mb-3"></div>
@@ -59,7 +59,7 @@
   function showOtpModal(phoneMasked, phone, onSuccess) {
     otpPhone = phone;
     document.getElementById('kwtsms-otp-auth-code').value = '';
-    setStatus('info', 'Code sent to ' + phoneMasked);
+    setStatus('info', '{{ text_otp_message|escape('js') }}'.replace('%s', '\u2066' + phoneMasked + '\u2069'));
 
     // Store the success callback
     window._kwtsmsOtpAuthSuccess = onSuccess;
@@ -71,7 +71,7 @@
     var remaining = seconds;
     var btn = document.getElementById('kwtsms-otp-auth-resend-btn');
     btn.disabled = true;
-    btn.textContent = 'Resend in ' + remaining + 's';
+    btn.textContent = '{{ text_otp_resend_in|escape('js') }}'.replace('%s', remaining);
 
     if (resendTimer) clearInterval(resendTimer);
     resendTimer = setInterval(function() {
@@ -81,7 +81,7 @@
         btn.disabled = false;
         btn.textContent = '{{ text_otp_resend }}';
       } else {
-        btn.textContent = 'Resend in ' + remaining + 's';
+        btn.textContent = '{{ text_otp_resend_in|escape('js') }}'.replace('%s', remaining);
       }
     }, 1000);
   }
@@ -118,7 +118,7 @@
     })
     .catch(function() {
       self.disabled = false;
-      setStatus('danger', 'Verification failed.');
+      setStatus('danger', '{{ text_otp_error|escape('js') }}');
     });
   });
 
@@ -159,15 +159,15 @@
     .then(function(r) { return r.json(); })
     .then(function(json) {
       if (json.success) {
-        setStatus('info', 'Code sent to ' + json.phone_masked);
+        setStatus('info', '{{ text_otp_message|escape('js') }}'.replace('%s', '\u2066' + json.phone_masked + '\u2069'));
         startResendTimer(json.resend_cooldown || RESEND_COOLDOWN);
       } else {
-        setStatus('danger', json.error || 'Failed to send OTP');
+        setStatus('danger', json.error || '{{ text_otp_send_failed|escape('js') }}');
         document.getElementById('kwtsms-otp-auth-resend-btn').disabled = false;
       }
     })
     .catch(function() {
-      setStatus('danger', 'Failed to send code.');
+      setStatus('danger', '{{ text_otp_send_failed|escape('js') }}');
       document.getElementById('kwtsms-otp-auth-resend-btn').disabled = false;
     });
   }
@@ -202,11 +202,11 @@
             form.submit();
           });
         } else {
-          alert(json.error || 'Failed to send OTP');
+          alert(json.error || '{{ text_otp_send_failed|escape('js') }}');
         }
       })
       .catch(function() {
-        alert('Failed to send verification code. Please try again.');
+        alert('{{ text_otp_send_failed|escape('js') }}');
       });
     }, true); // Use capture to intercept before OpenCart's handler
   })();
@@ -226,7 +226,7 @@
     .then(function(r) { return r.json(); })
     .then(function(json) {
       if (json.success) {
-        setStatus('info', 'Code sent to ' + json.phone_masked);
+        setStatus('info', '{{ text_otp_message|escape('js') }}'.replace('%s', '\u2066' + json.phone_masked + '\u2069'));
         startResendTimer(json.resend_cooldown || RESEND_COOLDOWN);
       } else if (json.error) {
         setStatus('danger', json.error);
@@ -234,7 +234,7 @@
       }
     })
     .catch(function() {
-      setStatus('danger', 'Failed to send code.');
+      setStatus('danger', '{{ text_otp_send_failed|escape('js') }}');
       document.getElementById('kwtsms-otp-auth-resend-btn').disabled = false;
     });
   }

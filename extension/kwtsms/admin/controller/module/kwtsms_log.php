@@ -129,7 +129,7 @@ class KwtsmsLog extends \Opencart\System\Engine\Controller {
         $this->load->model('extension/kwtsms/module/kwtsms_log');
         $this->model_extension_kwtsms_module_kwtsms_log->clearSmsLogs();
 
-        $json['success'] = 'Log cleared successfully.';
+        $json['success'] = $this->language->get('text_clear_success');
 
         $this->response->addHeader('Content-Type: application/json');
         $this->response->setOutput(json_encode($json));
@@ -154,7 +154,7 @@ class KwtsmsLog extends \Opencart\System\Engine\Controller {
         $this->load->model('extension/kwtsms/module/kwtsms_log');
         $this->model_extension_kwtsms_module_kwtsms_log->clearDebugLogs();
 
-        $json['success'] = 'Log cleared successfully.';
+        $json['success'] = $this->language->get('text_clear_success');
 
         $this->response->addHeader('Content-Type: application/json');
         $this->response->setOutput(json_encode($json));

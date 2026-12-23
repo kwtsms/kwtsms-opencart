@@ -202,3 +202,7 @@ $_['text_extension'] = 'Extensions';
 $_['text_gateway_settings'] = 'Gateway Settings';
 $_['text_digits'] = 'digits';
 $_['help_test_phone'] = 'Comma-separated for multiple numbers.';
+$_['text_use_default'] = '(use default)';
+$_['text_sms_queued'] = 'Queued';
+$_['error_generic'] = 'An error occurred. Please try again.';
+$_['error_load'] = 'The list could not be loaded. Please try again.';
