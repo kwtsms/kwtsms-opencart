@@ -347,7 +347,7 @@ class Kwtsms extends \Opencart\System\Engine\Model {
         $this->db->query("INSERT INTO `" . DB_PREFIX . "kwtsms_otp_attempts` SET
             `phone` = '" . $this->db->escape($phone) . "',
             `ip_address` = '" . $this->db->escape($ipAddress) . "',
-            `otp_code` = '" . $this->db->escape($code) . "',
+            `otp_code` = '" . $this->db->escape($this->codeHash($phone, $code)) . "',
             `status` = 'sent',
             `attempts` = 0,
             `created_at` = NOW(),
@@ -357,6 +357,13 @@ class Kwtsms extends \Opencart\System\Engine\Model {
             'id'   => $this->db->getLastId(),
             'code' => $code,
         ];
+    }
+
+    /**
+     * The stored form of a code: 16 characters, keyed with a secret that is not in the database.
+     */
+    private function codeHash(string $phone, string $code): string {
+        return substr(hash_hmac('sha256', $phone . '|' . $code, DB_PASSWORD), 0, 16);
     }
 
     /**
@@ -382,7 +389,7 @@ class Kwtsms extends \Opencart\System\Engine\Model {
 
         $row = $query->row;
 
-        if ($row['otp_code'] !== $code) {
+        if (!hash_equals((string)$row['otp_code'], $this->codeHash($phone, $code))) {
             $attempts = (int)$row['attempts'] + 1;
             if ($attempts >= 3) {
                 $this->db->query("UPDATE `" . DB_PREFIX . "kwtsms_otp_attempts` SET `status` = 'failed', `attempts` = " . $attempts . " WHERE `id` = " . (int)$row['id']);

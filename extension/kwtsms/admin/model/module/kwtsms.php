@@ -117,6 +117,21 @@ class Kwtsms extends \Opencart\System\Engine\Model {
     }
 
     /**
+     * Hide the verification codes kept by an earlier release: the log text and the code column.
+     * Safe to run again; rows that are already clean are not read.
+     */
+    public function hideOldCodes(): void {
+        $rows = $this->db->query("SELECT `id`, `message` FROM `" . DB_PREFIX . "kwtsms_sms_log` WHERE `event_type` = 'otp_verification' AND `message` REGEXP '[0-9]{4}'")->rows;
+        foreach ($rows as $row) {
+            $message = preg_replace('/\d{4,}/', '***', $row['message']) ?? '***';
+            $this->db->query("UPDATE `" . DB_PREFIX . "kwtsms_sms_log` SET `message` = '" . $this->db->escape($message) . "' WHERE `id` = " . (int)$row['id']);
+        }
+
+        // A code is at most 10 digits; the value stored now is always 16 characters.
+        $this->db->query("UPDATE `" . DB_PREFIX . "kwtsms_otp_attempts` SET `otp_code` = '' WHERE `otp_code` <> '' AND CHAR_LENGTH(`otp_code`) < 16");
+    }
+
+    /**
      * Keep a copy of the module settings (restored by install() after an uninstall).
      */
     public function backupSettings(array $settings): void {
