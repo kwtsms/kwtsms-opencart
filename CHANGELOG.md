@@ -13,7 +13,6 @@
 - Settings, templates, gateway login, campaigns and SMS log are kept when the module is uninstalled.
 - Module colours are theme variables with the same default look, so a store theme can restyle them.
 - Arabic: test mode, Sender ID and queue use the same words as the kwtSMS account.
-
 - Welcome SMS and the admin alerts for new customers, reviews and returns stop at 30 an hour each.
 
 ### Fixed
