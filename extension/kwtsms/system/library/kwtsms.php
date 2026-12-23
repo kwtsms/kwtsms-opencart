@@ -6,6 +6,9 @@ use KwtSMS\PhoneUtils;
 use KwtSMS\MessageUtils;
 
 class Kwtsms {
+    private const VISITOR_EVENTS = ['customer_registered', 'admin_new_customer', 'admin_new_review', 'admin_return_request'];
+    private const VISITOR_EVENTS_PER_HOUR = 30;
+
     private object $db;
     private object $config;
     private \Opencart\System\Engine\Registry $registry;
@@ -150,6 +153,12 @@ class Kwtsms {
             return ['success' => false, 'skipped' => true, 'reason' => 'Zero balance'];
         }
 
+        // A visitor can start these events as often as they like, so they stop before they use up the credits
+        if (in_array($eventType, self::VISITOR_EVENTS, true) && $this->sentLastHour($eventType) >= self::VISITOR_EVENTS_PER_HOUR) {
+            $this->debugLog('warning', 'send', 'Hourly limit reached, skipping send', ['event_type' => $eventType]);
+            return ['success' => false, 'skipped' => true, 'reason' => 'Hourly limit reached'];
+        }
+
         // 4. Normalize phones
         $phones = [];
         if (is_array($phone)) {
@@ -231,6 +240,12 @@ class Kwtsms {
                         continue;
                     }
                 }
+            }
+
+            if ($eventType === 'customer_registered' && $this->sentLastHour($eventType, $norm) > 0) {
+                $this->debugLog('info', 'send', 'Same phone within the hour, skipping', ['phone' => $norm]);
+                $skipped++;
+                continue;
             }
 
             $normalized[] = $norm;
@@ -366,6 +381,18 @@ class Kwtsms {
     }
 
     /**
+     * How many messages of one event went to the gateway in the last hour, for all phones or for one.
+     */
+    private function sentLastHour(string $eventType, string $phone = ''): int {
+        $sql = "SELECT COUNT(DISTINCT `batch_id`) AS total FROM `" . DB_PREFIX . "kwtsms_sms_log`"
+            . " WHERE `event_type` = '" . $this->db->escape($eventType) . "' AND `status` IN ('sent', 'failed')"
+            . " AND `created_at` > DATE_SUB(NOW(), INTERVAL 1 HOUR)"
+            . ($phone !== '' ? " AND `recipient` = '" . $this->db->escape($phone) . "'" : '');
+
+        return (int)$this->db->query($sql)->row['total'];
+    }
+
+    /**
      * Test the gateway by sending a test SMS (forces test mode).
      */
     public function testGateway(string $phone, string $message): array {
@@ -440,6 +467,13 @@ class Kwtsms {
             return '';
         }
 
+        $defaultCode = (string)($this->config->get('module_kwtsms_country_code') ?: '965');
+
+        // Up to 9 digits is a local number, even when it starts like a country code (98XXXXXX in Kuwait)
+        if (strlen($normalized) <= 9) {
+            return $defaultCode . $normalized;
+        }
+
         // Check if the number starts with a country prefix that is in our coverage
         $countryCode = PhoneUtils::find_country_code($normalized);
         $coverage = $this->getCoverage();
@@ -447,13 +481,7 @@ class Kwtsms {
 
         // If no country code found, or the detected country is not in our coverage,
         // treat it as a local number and prepend the default country code.
-        // This handles cases like "98XXXXXX" (Kuwait local) which would otherwise
-        // be misidentified as Iran (country code 98).
         if ($countryCode === null || !in_array($countryCode, $coveredPrefixes)) {
-            $defaultCode = $this->config->get('module_kwtsms_country_code');
-            if (empty($defaultCode)) {
-                $defaultCode = '965';
-            }
             $normalized = $defaultCode . $normalized;
         }
 

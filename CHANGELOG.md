@@ -4,7 +4,7 @@
 
 ### Upgrade steps
 - Open the kwtSMS module page once after the update.
-- Check which alerts are switched on. On OpenCart 4.1 they start sending.
+- Check which alerts are switched on. On OpenCart 4.1 they start sending when you open the module page. A CAPTCHA on your sign-up, review and return forms stops fake entries that use credits.
 - The abandoned cart cron address has a new form. If you call it directly, copy the new one from the module page. OpenCart's own cron job and the command line need no change.
 - If you use OTP, open the module settings and click Save once.
 - If the new cron address field does not show, refresh the theme cache.
@@ -13,6 +13,8 @@
 - Settings, templates, gateway login, campaigns and SMS log are kept when the module is uninstalled.
 - Module colours are theme variables with the same default look, so a store theme can restyle them.
 - Arabic: test mode, Sender ID and queue use the same words as the kwtSMS account.
+
+- Welcome SMS and the admin alerts for new customers, reviews and returns stop at 30 an hour each.
 
 ### Fixed
 - Bug fixes.

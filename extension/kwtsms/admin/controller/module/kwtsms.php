@@ -41,14 +41,21 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         // Load models
         $this->load->model('extension/kwtsms/module/kwtsms');
         $this->load->model('extension/kwtsms/module/kwtsms_gateway');
-        // Refresh the kept settings copy on every settings page load
+        // Opening the page writes only for a user who may change the settings
+        $canModify = $this->user->hasPermission('modify', 'extension/kwtsms/module/kwtsms');
         $this->load->model('setting/setting');
-        $this->model_extension_kwtsms_module_kwtsms->backupSettings($this->model_setting_setting->getSetting('module_kwtsms'));
+        if ($canModify) {
+            // Refresh the kept settings copy on every settings page load
+            $this->model_extension_kwtsms_module_kwtsms->backupSettings($this->model_setting_setting->getSetting('module_kwtsms'));
+        }
         $this->load->model('localisation/order_status');
 
         // An upgrade by file copy runs no code, so the event rows are corrected here
-        $this->repairModelEvents();
-        $data['abandoned_cart_cron_url'] = HTTP_CATALOG . 'index.php?route=extension/kwtsms/module/kwtsms_cart.cron&key=' . $this->ensureCronSecret();
+        $data['abandoned_cart_cron_url'] = '';
+        if ($canModify) {
+            $this->repairModelEvents();
+            $data['abandoned_cart_cron_url'] = HTTP_CATALOG . 'index.php?route=extension/kwtsms/module/kwtsms_cart.cron&key=' . $this->ensureCronSecret();
+        }
 
         // Action URLs
         $data['save'] = $this->url->link('extension/kwtsms/module/kwtsms.save', 'user_token=' . $this->session->data['user_token']);
