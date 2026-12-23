@@ -481,7 +481,7 @@ class Kwtsms {
 
         // If no country code found, or the detected country is not in our coverage,
         // treat it as a local number and prepend the default country code.
-        if ($countryCode === null || !in_array($countryCode, $coveredPrefixes)) {
+        if ($countryCode === null || (!empty($coveredPrefixes) && !in_array($countryCode, $coveredPrefixes))) {
             $normalized = $defaultCode . $normalized;
         }
 
