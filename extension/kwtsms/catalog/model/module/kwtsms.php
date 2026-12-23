@@ -88,6 +88,13 @@ class Kwtsms extends \Opencart\System\Engine\Model {
     }
 
     /**
+     * Language of the alerts to the shop owner: the language of the admin pages.
+     */
+    public function ownerLanguage(): string {
+        return str_starts_with((string)$this->config->get('config_language_admin'), 'ar') ? 'ar' : 'en';
+    }
+
+    /**
      * Get the template for an order status change event.
      *
      * Tries a per-status override first (order_status_{id}), then falls back

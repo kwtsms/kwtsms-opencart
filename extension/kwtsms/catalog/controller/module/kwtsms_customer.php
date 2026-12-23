@@ -116,7 +116,7 @@ class KwtsmsCustomer extends \Opencart\System\Engine\Controller {
             }
 
             // 8. Get template (always English for admin)
-            $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('admin_new_customer', 'en');
+            $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('admin_new_customer', $this->model_extension_kwtsms_module_kwtsms->ownerLanguage());
 
             if (empty($template)) {
                 return;

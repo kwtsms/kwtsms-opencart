@@ -74,7 +74,7 @@ class KwtsmsProduct extends \Opencart\System\Engine\Controller {
                 }
 
                 // 11. Get template
-                $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('low_stock', 'en');
+                $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('low_stock', $this->model_extension_kwtsms_module_kwtsms->ownerLanguage());
 
                 if (empty($template)) {
                     continue;
@@ -149,7 +149,7 @@ class KwtsmsProduct extends \Opencart\System\Engine\Controller {
             }
 
             // 8. Get template (always English for admin)
-            $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('admin_new_review', 'en');
+            $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('admin_new_review', $this->model_extension_kwtsms_module_kwtsms->ownerLanguage());
 
             if (empty($template)) {
                 return;
