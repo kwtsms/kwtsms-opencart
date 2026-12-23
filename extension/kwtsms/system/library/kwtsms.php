@@ -467,6 +467,11 @@ class Kwtsms {
             return '';
         }
 
+        // Written with + or 00: the country code is already there
+        if (preg_match('/^(\+|00)/', ltrim(strtr($phone, PhoneUtils::DIGITS_MAP), " \t("))) {
+            return $normalized;
+        }
+
         $defaultCode = (string)($this->config->get('module_kwtsms_country_code') ?: '965');
 
         // Up to 9 digits is a local number, even when it starts like a country code (98XXXXXX in Kuwait)
