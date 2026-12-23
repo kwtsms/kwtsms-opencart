@@ -479,7 +479,20 @@ class Kwtsms {
      * Clean a message: strip emoji, HTML, hidden chars, convert Arabic digits.
      */
     public function cleanMessage(string $message): string {
-        return MessageUtils::clean_message($message);
+        return MessageUtils::clean_message(self::plainText($message));
+    }
+
+    /**
+     * OpenCart HTML-encodes form data and customer names; an SMS needs the text as typed.
+     * Older versions encoded templates again on every Save, so decode until nothing changes.
+     */
+    public static function plainText(string $text): string {
+        do {
+            $before = $text;
+            $text = htmlspecialchars_decode($text, ENT_QUOTES);
+        } while ($text !== $before);
+
+        return $text;
     }
 
     /**
@@ -661,7 +674,7 @@ class Kwtsms {
             `batch_id` = '" . $this->db->escape($data['batch_id'] ?? '') . "',
             `order_id` = " . (int)($data['order_id'] ?? 0) . ",
             `recipient` = '" . $this->db->escape($data['recipient'] ?? '') . "',
-            `message` = '" . $this->db->escape($data['message'] ?? '') . "',
+            `message` = '" . $this->db->escape(htmlspecialchars($data['message'] ?? '', ENT_QUOTES, 'UTF-8', false)) . "',
             `status` = '" . $this->db->escape($data['status'] ?? '') . "',
             `event_type` = '" . $this->db->escape($data['event_type'] ?? '') . "',
             `sender_id` = '" . $this->db->escape($data['sender_id'] ?? '') . "',

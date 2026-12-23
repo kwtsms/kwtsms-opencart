@@ -508,8 +508,8 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
             if (isset($this->request->post['templates']) && is_array($this->request->post['templates'])) {
                 $this->load->model('extension/kwtsms/module/kwtsms');
                 foreach ($this->request->post['templates'] as $id => $tpl) {
-                    $bodyEn = isset($tpl['body_en']) ? htmlspecialchars((string)$tpl['body_en'], ENT_QUOTES, 'UTF-8') : '';
-                    $bodyAr = isset($tpl['body_ar']) ? htmlspecialchars((string)$tpl['body_ar'], ENT_QUOTES, 'UTF-8') : '';
+                    $bodyEn = isset($tpl['body_en']) ? htmlspecialchars(\Opencart\System\Library\Extension\Kwtsms\Kwtsms::plainText((string)$tpl['body_en']), ENT_QUOTES, 'UTF-8') : '';
+                    $bodyAr = isset($tpl['body_ar']) ? htmlspecialchars(\Opencart\System\Library\Extension\Kwtsms\Kwtsms::plainText((string)$tpl['body_ar']), ENT_QUOTES, 'UTF-8') : '';
                     $this->model_extension_kwtsms_module_kwtsms->updateTemplate((int)$id, $bodyEn, $bodyAr);
                 }
             }

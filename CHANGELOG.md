@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- Names and texts with apostrophes, quotes and & are sent as typed.
+
 ### Security
 - Arabic: Sender ID wording matches the kwtSMS portal.
 - OTP for cash on delivery, registration and login is now checked on the server. An order, a sign-up or a login without the verified code is refused. Existing installs: open the module settings and click Save once.
