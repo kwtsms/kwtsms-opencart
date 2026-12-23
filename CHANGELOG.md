@@ -3,6 +3,7 @@
 ## [1.2.0] - 2026-12-24
 
 ### Upgrade steps
+- Copy the new files over the old ones, as the README says. Do not upgrade through Extensions > Installer: from 1.1.1 that deletes your settings and templates.
 - Open the kwtSMS module page once after the update.
 - Check which alerts are switched on. On OpenCart 4.1 they start sending when you open the module page. A CAPTCHA on your sign-up, review and return forms stops fake entries that use credits.
 - The abandoned cart cron address has a new form. If you call it directly, copy the new one from the module page. OpenCart's own cron job and the command line need no change.
