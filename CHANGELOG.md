@@ -8,6 +8,7 @@
 - A phone number that is entered but not valid no longer skips the OTP for cash on delivery and registration.
 
 ### Changed
+- Arabic: test mode, Sender ID and queue use the same words as the kwtSMS account.
 - Settings, templates, gateway login, campaigns and SMS log are kept when the module is uninstalled.
 - Module colours are now theme variables with the same default look, so a store theme can restyle the settings page and the OTP pop-ups.
 
