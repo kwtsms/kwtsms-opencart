@@ -6,6 +6,9 @@ use KwtSMS\PhoneUtils;
 use KwtSMS\MessageUtils;
 
 class Kwtsms {
+    private const VISITOR_EVENTS = ['customer_registered', 'admin_new_customer', 'admin_new_review', 'admin_return_request'];
+    private const VISITOR_EVENTS_PER_HOUR = 30;
+
     private object $db;
     private object $config;
     private \Opencart\System\Engine\Registry $registry;
@@ -20,7 +23,7 @@ class Kwtsms {
 
     /**
      * Product token sent as the kwtsms-php app_name (User-Agent): "kwtsms-opencart/<install.json version>".
-     * 2026-11-05 14:49 +03: added so kwtSMS can count accounts per integration (name and version only, no personal data), #939.
+     * Lets kwtSMS count accounts per integration (name and version only, no personal data).
      */
     public static function appName(): string {
         static $token = null;
@@ -38,7 +41,7 @@ class Kwtsms {
      */
     public function login(string $username, string $password): array {
         try {
-            $client = new KwtSMSClient($username, $password, 'KWT-SMS', false, '', self::appName()); // 2026-11-05 14:49 +03: app token for the User-Agent, #939
+            $client = new KwtSMSClient($username, $password, 'KWT-SMS', false, '', self::appName());
 
             $balanceResult = $client->balance();
             if ($balanceResult === null) {
@@ -92,7 +95,7 @@ class Kwtsms {
         }
 
         try {
-            $client = new KwtSMSClient($username, $password, 'KWT-SMS', false, '', self::appName()); // 2026-11-05 14:49 +03: app token for the User-Agent, #939
+            $client = new KwtSMSClient($username, $password, 'KWT-SMS', false, '', self::appName());
 
             $balanceResult = $client->balance();
             if ($balanceResult === null) {
@@ -148,6 +151,12 @@ class Kwtsms {
         if ($balance !== null && (float)$balance <= 0) {
             $this->debugLog('warning', 'send', 'Zero balance, skipping send');
             return ['success' => false, 'skipped' => true, 'reason' => 'Zero balance'];
+        }
+
+        // A visitor can start these events as often as they like, so they stop before they use up the credits
+        if (in_array($eventType, self::VISITOR_EVENTS, true) && $this->sentLastHour($eventType) >= self::VISITOR_EVENTS_PER_HOUR) {
+            $this->debugLog('warning', 'send', 'Hourly limit reached, skipping send', ['event_type' => $eventType]);
+            return ['success' => false, 'skipped' => true, 'reason' => 'Hourly limit reached'];
         }
 
         // 4. Normalize phones
@@ -233,6 +242,12 @@ class Kwtsms {
                 }
             }
 
+            if ($eventType === 'customer_registered' && $this->sentLastHour($eventType, $norm) > 0) {
+                $this->debugLog('info', 'send', 'Same phone within the hour, skipping', ['phone' => $norm]);
+                $skipped++;
+                continue;
+            }
+
             $normalized[] = $norm;
         }
 
@@ -271,7 +286,7 @@ class Kwtsms {
 
         // 11. Single API call
         try {
-            $client = new KwtSMSClient($username, $password, $senderId, $testMode, '', self::appName()); // 2026-11-05 14:49 +03: app token for the User-Agent, #939
+            $client = new KwtSMSClient($username, $password, $senderId, $testMode, '', self::appName());
             $result = $client->send(implode(',', $normalized), $cleanedMessage);
 
             $this->debugLog('debug', 'send', 'API response', ['result' => $result]);
@@ -366,6 +381,18 @@ class Kwtsms {
     }
 
     /**
+     * How many messages of one event went to the gateway in the last hour, for all phones or for one.
+     */
+    private function sentLastHour(string $eventType, string $phone = ''): int {
+        $sql = "SELECT COUNT(DISTINCT `batch_id`) AS total FROM `" . DB_PREFIX . "kwtsms_sms_log`"
+            . " WHERE `event_type` = '" . $this->db->escape($eventType) . "' AND `status` IN ('sent', 'failed')"
+            . " AND `created_at` > DATE_SUB(NOW(), INTERVAL 1 HOUR)"
+            . ($phone !== '' ? " AND `recipient` = '" . $this->db->escape($phone) . "'" : '');
+
+        return (int)$this->db->query($sql)->row['total'];
+    }
+
+    /**
      * Test the gateway by sending a test SMS (forces test mode).
      */
     public function testGateway(string $phone, string $message): array {
@@ -392,7 +419,7 @@ class Kwtsms {
 
         try {
             // Force test mode to true
-            $client = new KwtSMSClient($username, $password, $senderId, true, '', self::appName()); // 2026-11-05 14:49 +03: app token for the User-Agent, #939
+            $client = new KwtSMSClient($username, $password, $senderId, true, '', self::appName());
             $result = $client->send($norm, $cleanedMessage);
 
             $this->debugLog('debug', 'test_gateway', 'Test SMS API response', ['result' => $result]);
@@ -440,6 +467,13 @@ class Kwtsms {
             return '';
         }
 
+        $defaultCode = (string)($this->config->get('module_kwtsms_country_code') ?: '965');
+
+        // Up to 9 digits is a local number, even when it starts like a country code (98XXXXXX in Kuwait)
+        if (strlen($normalized) <= 9) {
+            return $defaultCode . $normalized;
+        }
+
         // Check if the number starts with a country prefix that is in our coverage
         $countryCode = PhoneUtils::find_country_code($normalized);
         $coverage = $this->getCoverage();
@@ -447,15 +481,7 @@ class Kwtsms {
 
         // If no country code found, or the detected country is not in our coverage,
         // treat it as a local number and prepend the default country code.
-        // This handles cases like "98XXXXXX" (Kuwait local) which would otherwise
-        // be misidentified as Iran (country code 98).
-        // 2026-11-05 10:13 +03: sample number in the comment above replaced with a placeholder
-        // (sample numbers belong to real people), int-testnumber.
-        if ($countryCode === null || !in_array($countryCode, $coveredPrefixes)) {
-            $defaultCode = $this->config->get('module_kwtsms_country_code');
-            if (empty($defaultCode)) {
-                $defaultCode = '965';
-            }
+        if ($countryCode === null || (!empty($coveredPrefixes) && !in_array($countryCode, $coveredPrefixes))) {
             $normalized = $defaultCode . $normalized;
         }
 
@@ -479,7 +505,64 @@ class Kwtsms {
      * Clean a message: strip emoji, HTML, hidden chars, convert Arabic digits.
      */
     public function cleanMessage(string $message): string {
-        return MessageUtils::clean_message($message);
+        return MessageUtils::clean_message(self::plainText($message));
+    }
+
+    /**
+     * OpenCart HTML-encodes form data and customer names; an SMS needs the text as typed.
+     * Older versions encoded templates again on every Save, so decode until nothing changes.
+     */
+    public static function plainText(string $text): string {
+        do {
+            $before = $text;
+            $text = htmlspecialchars_decode($text, ENT_QUOTES);
+        } while ($text !== $before);
+
+        return $text;
+    }
+
+    /**
+     * Person or company name for a placeholder.
+     */
+    public static function cleanName(mixed $name): string {
+        return self::cleanValue(preg_replace('/[<>\/\\\\:.;#\x00-\x1f\x7f]+/u', ' ', self::undisguise((string)$name)), 30);
+    }
+
+    /**
+     * Product title for a placeholder; decimals such as "1.5" stay.
+     */
+    public static function cleanTitle(mixed $title): string {
+        $title = preg_replace(
+            ['/[<>\\\\\x00-\x1f\x7f]+/u', '#://|/#u', '/(?<=[\p{L}\p{M}])\.(?=[\p{L}\p{N}])|(?<=\p{N})\.(?=\p{L})/u'],
+            ' ',
+            self::undisguise((string)$title)
+        );
+
+        return self::cleanValue($title, 60);
+    }
+
+    /** Decode entities and drop invisible characters, as the message cleaner does later. */
+    private static function undisguise(string $value): string {
+        require_once(DIR_EXTENSION . 'kwtsms/vendor/autoload.php');
+        $value = preg_match('/^.{0,500}/us', $value, $match) ? $match[0] : '';
+        do {
+            $before = $value;
+            // The message cleaner and the template run after this: apply the same removals here too.
+            $value = MessageUtils::clean_message((string) preg_replace('/[<>{}]+/', ' ', $value));
+            $value = (string) preg_replace('/[\p{Cf}\p{So}\x{80}-\x{9F}\x{FE00}-\x{FE0F}\x{20E3}\x{2600}-\x{27BF}\x{1F000}-\x{1FAFF}]+/u', '', $value);
+            $value = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        } while ($value !== $before);
+        $value = (string) preg_replace('/[\x{3002}\x{FF0E}\x{FF61}\x{2024}]/u', '.', $value);
+
+        return (string) preg_replace('/&(?=#|amp;|$)/i', ' ', $value);
+    }
+
+    /** Collapse spaces and cut by characters, never by bytes. */
+    private static function cleanValue(?string $value, int $max): string {
+        $value = trim((string)preg_replace('/[\s\p{Z}]+/u', ' ', (string)$value));
+        preg_match('/^.{0,' . $max . '}/u', $value, $match);
+
+        return trim($match[0] ?? '');
     }
 
     /**
@@ -545,7 +628,7 @@ class Kwtsms {
 
             while ($attempt <= $maxRetries) {
                 try {
-                    $client = new KwtSMSClient($username, $password, $senderId, $testMode, '', self::appName()); // 2026-11-05 14:49 +03: app token for the User-Agent, #939
+                    $client = new KwtSMSClient($username, $password, $senderId, $testMode, '', self::appName());
                     $result = $client->send(implode(',', $batch), $message);
 
                     // Check for ERR013 (queue full) and retry with backoff
@@ -661,7 +744,7 @@ class Kwtsms {
             `batch_id` = '" . $this->db->escape($data['batch_id'] ?? '') . "',
             `order_id` = " . (int)($data['order_id'] ?? 0) . ",
             `recipient` = '" . $this->db->escape($data['recipient'] ?? '') . "',
-            `message` = '" . $this->db->escape($data['message'] ?? '') . "',
+            `message` = '" . $this->db->escape(htmlspecialchars($data['message'] ?? '', ENT_QUOTES, 'UTF-8', false)) . "',
             `status` = '" . $this->db->escape($data['status'] ?? '') . "',
             `event_type` = '" . $this->db->escape($data['event_type'] ?? '') . "',
             `sender_id` = '" . $this->db->escape($data['sender_id'] ?? '') . "',

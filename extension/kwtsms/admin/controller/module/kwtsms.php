@@ -2,6 +2,16 @@
 namespace Opencart\Admin\Controller\Extension\Kwtsms\Module;
 
 class Kwtsms extends \Opencart\System\Engine\Controller {
+    /** Model events: event code => [model route, method] */
+    private const MODEL_EVENTS = [
+        'kwtsms_order_status'       => ['checkout/order', 'addHistory'],
+        'kwtsms_customer_register'  => ['account/customer', 'addCustomer'],
+        'kwtsms_admin_new_customer' => ['account/customer', 'addCustomer'],
+        'kwtsms_low_stock'          => ['checkout/order', 'addHistory'],
+        'kwtsms_new_review'         => ['catalog/review', 'addReview'],
+        'kwtsms_return_request'     => ['account/returns', 'addReturn'],
+    ];
+
     /**
      * Main page render. Loads all data for the 6-tab admin UI.
      */
@@ -31,10 +41,21 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         // Load models
         $this->load->model('extension/kwtsms/module/kwtsms');
         $this->load->model('extension/kwtsms/module/kwtsms_gateway');
-        // 2026-11-08 00:37 +03: refresh the kept settings copy on every settings-page load (task opencart-keep-settings).
+        // Opening the page writes only for a user who may change the settings
+        $canModify = $this->user->hasPermission('modify', 'extension/kwtsms/module/kwtsms');
         $this->load->model('setting/setting');
-        $this->model_extension_kwtsms_module_kwtsms->backupSettings($this->model_setting_setting->getSetting('module_kwtsms'));
+        if ($canModify) {
+            // Refresh the kept settings copy on every settings page load
+            $this->model_extension_kwtsms_module_kwtsms->backupSettings($this->model_setting_setting->getSetting('module_kwtsms'));
+        }
         $this->load->model('localisation/order_status');
+
+        // An upgrade by file copy runs no code, so the event rows are corrected here
+        $data['abandoned_cart_cron_url'] = '';
+        if ($canModify) {
+            $this->repairModelEvents();
+            $data['abandoned_cart_cron_url'] = HTTP_CATALOG . 'index.php?route=extension/kwtsms/module/kwtsms_cart.cron&key=' . $this->ensureCronSecret();
+        }
 
         // Action URLs
         $data['save'] = $this->url->link('extension/kwtsms/module/kwtsms.save', 'user_token=' . $this->session->data['user_token']);
@@ -165,7 +186,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->addEvent([
             'code'        => 'kwtsms_order_status',
             'description' => 'kwtSMS: Send SMS on order status change',
-            'trigger'     => 'catalog/model/checkout/order/addHistory/after',
+            'trigger'     => $this->modelEventTrigger('kwtsms_order_status'),
             'action'      => 'extension/kwtsms/module/kwtsms.orderStatusChange',
             'status'      => 1,
             'sort_order'  => 0,
@@ -174,7 +195,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->addEvent([
             'code'        => 'kwtsms_customer_register',
             'description' => 'kwtSMS: Send welcome SMS on customer registration',
-            'trigger'     => 'catalog/model/account/customer/addCustomer/after',
+            'trigger'     => $this->modelEventTrigger('kwtsms_customer_register'),
             'action'      => 'extension/kwtsms/module/kwtsms_customer.customerRegistered',
             'status'      => 1,
             'sort_order'  => 0,
@@ -183,7 +204,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->addEvent([
             'code'        => 'kwtsms_admin_new_customer',
             'description' => 'kwtSMS: Admin alert on new customer registration',
-            'trigger'     => 'catalog/model/account/customer/addCustomer/after',
+            'trigger'     => $this->modelEventTrigger('kwtsms_admin_new_customer'),
             'action'      => 'extension/kwtsms/module/kwtsms_customer.adminNewCustomer',
             'status'      => 1,
             'sort_order'  => 1,
@@ -192,7 +213,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->addEvent([
             'code'        => 'kwtsms_low_stock',
             'description' => 'kwtSMS: Check low stock after order',
-            'trigger'     => 'catalog/model/checkout/order/addHistory/after',
+            'trigger'     => $this->modelEventTrigger('kwtsms_low_stock'),
             'action'      => 'extension/kwtsms/module/kwtsms_product.checkLowStock',
             'status'      => 1,
             'sort_order'  => 1,
@@ -201,7 +222,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->addEvent([
             'code'        => 'kwtsms_new_review',
             'description' => 'kwtSMS: Admin alert on new product review',
-            'trigger'     => 'catalog/model/catalog/review/addReview/after',
+            'trigger'     => $this->modelEventTrigger('kwtsms_new_review'),
             'action'      => 'extension/kwtsms/module/kwtsms_product.reviewSubmitted',
             'status'      => 1,
             'sort_order'  => 0,
@@ -210,7 +231,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->addEvent([
             'code'        => 'kwtsms_return_request',
             'description' => 'kwtSMS: Admin alert on return request',
-            'trigger'     => 'catalog/model/account/returns/addReturn/after',
+            'trigger'     => $this->modelEventTrigger('kwtsms_return_request'),
             'action'      => 'extension/kwtsms/module/kwtsms_return.returnRequested',
             'status'      => 1,
             'sort_order'  => 0,
@@ -243,7 +264,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
             'sort_order'  => 0,
         ]);
 
-        $this->addOtpGuardEvents(); // 2026-12-03 16:41 +03 #1956: server-side OTP check
+        $this->addOtpGuardEvents(); // server-side OTP check
 
         // 3. Add permissions for sub-controllers
         $this->load->model('user/user_group');
@@ -266,6 +287,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_user_user_group->addPermission($this->user->getGroupId(), 'modify', 'extension/kwtsms/module/kwtsms_campaign');
 
         // 4. Register cron tasks
+        $this->ensureCronSecret();
         $this->load->model('setting/cron');
         $this->model_setting_cron->addCron('kwtsms_sync', 'kwtSMS: Daily sync of balance, sender IDs, and coverage', 'day', 'extension/kwtsms/module/kwtsms.cron', true);
         $this->model_setting_cron->addCron('kwtsms_abandoned_cart', 'kwtSMS: Abandoned cart SMS reminders', 'hour', 'extension/kwtsms/module/kwtsms_cart.cron', true);
@@ -346,8 +368,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
             'module_kwtsms_abandoned_cart_max_per_run'      => 50,
         ];
 
-        // 2026-11-08 00:34 +03: keep the merchant's saved settings on reinstall (Boss 2026-11-08 00:32: settings survive an
-        // uninstall/upgrade): defaults only fill keys that are missing. Task opencart-keep-settings.
+        // Saved settings survive a reinstall: defaults only fill keys that are missing
         $this->load->model('setting/setting');
         $existing = $this->model_setting_setting->getSetting('module_kwtsms');
         $backup   = $this->model_extension_kwtsms_module_kwtsms->getSettingsBackup();
@@ -364,7 +385,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->load->model('extension/kwtsms/module/kwtsms');
         $this->model_extension_kwtsms_module_kwtsms->uninstall();
 
-        // 1b. ({now}) The campaigns table is kept: campaigns are the merchant's own content.
+        // 1b. The campaigns table is kept: campaigns are the merchant's own content.
 
         // 2. Delete events
         $this->load->model('setting/event');
@@ -377,15 +398,19 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $this->model_setting_event->deleteEventByCode('kwtsms_cod_otp');
         $this->model_setting_event->deleteEventByCode('kwtsms_otp_register');
         $this->model_setting_event->deleteEventByCode('kwtsms_otp_login');
-        $this->model_setting_event->deleteEventByCode('kwtsms_otp_guard'); // 2026-12-03 16:41 +03 #1956
-        $this->model_setting_event->deleteEventByCode('kwtsms_otp_login_hold'); // 2026-12-03 16:41 +03 #1956
+        $this->model_setting_event->deleteEventByCode('kwtsms_otp_guard');
+        $this->model_setting_event->deleteEventByCode('kwtsms_otp_login_hold');
 
         // 3. Remove cron tasks
         $this->load->model('setting/cron');
         $this->model_setting_cron->deleteCronByCode('kwtsms_sync');
         $this->model_setting_cron->deleteCronByCode('kwtsms_abandoned_cart');
 
-        // 4. ({now}) Settings are kept on purpose (Boss 2026-11-08 00:32), see install().
+        // The cron key is kept under its own code, so it is removed here; a new install makes a new one
+        $this->load->model('setting/setting');
+        $this->model_setting_setting->deleteSetting('kwtsms_cron');
+
+        // 4. Settings are kept on purpose, see install().
     }
 
     /**
@@ -508,13 +533,15 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
             if (isset($this->request->post['templates']) && is_array($this->request->post['templates'])) {
                 $this->load->model('extension/kwtsms/module/kwtsms');
                 foreach ($this->request->post['templates'] as $id => $tpl) {
-                    $bodyEn = isset($tpl['body_en']) ? htmlspecialchars((string)$tpl['body_en'], ENT_QUOTES, 'UTF-8') : '';
-                    $bodyAr = isset($tpl['body_ar']) ? htmlspecialchars((string)$tpl['body_ar'], ENT_QUOTES, 'UTF-8') : '';
+                    $bodyEn = isset($tpl['body_en']) ? htmlspecialchars(\Opencart\System\Library\Extension\Kwtsms\Kwtsms::plainText((string)$tpl['body_en']), ENT_QUOTES, 'UTF-8') : '';
+                    $bodyAr = isset($tpl['body_ar']) ? htmlspecialchars(\Opencart\System\Library\Extension\Kwtsms\Kwtsms::plainText((string)$tpl['body_ar']), ENT_QUOTES, 'UTF-8') : '';
                     $this->model_extension_kwtsms_module_kwtsms->updateTemplate((int)$id, $bodyEn, $bodyAr);
                 }
             }
 
-            $this->addOtpGuardEvents(); // 2026-12-03 16:41 +03 #1956: installs from 1.1.1 or older get the guard on the next Save
+            $this->addOtpGuardEvents(); // installs from 1.1.1 or older get the OTP events on the next Save
+            $this->repairModelEvents();
+            $this->ensureCronSecret();
 
             $json['success'] = $this->language->get('text_success');
         }
@@ -524,7 +551,46 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
     }
 
     /**
-     * 2026-12-03 16:41 +03 #1956: register the server-side OTP events once (install, and Save for older installs).
+     * Trigger string for one of the model events, in the form this OpenCart version fires:
+     * 4.0.2.x uses model/route/method, 4.1.0.0 and later use model/route.method.
+     */
+    private function modelEventTrigger(string $code): string {
+        [$route, $method] = self::MODEL_EVENTS[$code];
+        $separator = version_compare(VERSION, '4.1.0.0', '>=') ? '.' : '/';
+
+        return 'catalog/model/' . $route . $separator . $method . '/after';
+    }
+
+    /**
+     * Rows written by an earlier release (or before an OpenCart upgrade) may hold the other
+     * form, which never fires. Correct only the trigger, so enabled/disabled is kept.
+     */
+    private function repairModelEvents(): void {
+        $this->load->model('extension/kwtsms/module/kwtsms');
+
+        foreach (array_keys(self::MODEL_EVENTS) as $code) {
+            $this->model_extension_kwtsms_module_kwtsms->setEventTrigger($code, $this->modelEventTrigger($code));
+        }
+    }
+
+    /**
+     * Create the secret key of the abandoned cart cron URL once. It is kept apart from the
+     * module settings, which are rewritten on every Save.
+     */
+    private function ensureCronSecret(): string {
+        $this->load->model('setting/setting');
+        $secret = (string)($this->model_setting_setting->getSetting('kwtsms_cron')['kwtsms_cron_secret'] ?? '');
+
+        if ($secret === '') {
+            $secret = bin2hex(random_bytes(16));
+            $this->model_setting_setting->editSetting('kwtsms_cron', ['kwtsms_cron_secret' => $secret]);
+        }
+
+        return $secret;
+    }
+
+    /**
+     * Register the server-side OTP events once (install, and Save for older installs).
      * kwtsms_otp_guard refuses a COD confirm, a registration or a held login without a verified code;
      * kwtsms_otp_login_hold holds a fresh login until its code is verified.
      */

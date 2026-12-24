@@ -1,15 +1,23 @@
 # Changelog
 
-## [Unreleased]
+## [1.2.0] - 2026-12-24
 
-### Security
-- Arabic: Sender ID wording matches the kwtSMS portal.
-- OTP for cash on delivery, registration and login is now checked on the server. An order, a sign-up or a login without the verified code is refused. Existing installs: open the module settings and click Save once.
-- A phone number that is entered but not valid no longer skips the OTP for cash on delivery and registration.
+### Upgrade steps
+- Copy the new files over the old ones, as the README says. Do not upgrade through Extensions > Installer: from 1.1.1 that deletes your settings and templates.
+- Open the kwtSMS module page once after the update.
+- Check which alerts are switched on. On OpenCart 4.1 they start sending when you open the module page. A CAPTCHA on your sign-up, review and return forms stops fake entries that use credits.
+- The abandoned cart cron address has a new form. If you call it directly, copy the new one from the module page. OpenCart's own cron job and the command line need no change.
+- If you use OTP, open the module settings and click Save once.
+- If the new cron address field does not show, refresh the theme cache.
 
 ### Changed
 - Settings, templates, gateway login, campaigns and SMS log are kept when the module is uninstalled.
-- Module colours are now theme variables with the same default look, so a store theme can restyle the settings page and the OTP pop-ups.
+- Module colours are theme variables with the same default look, so a store theme can restyle them.
+- Arabic: test mode, Sender ID and queue use the same words as the kwtSMS account.
+- Welcome SMS and the admin alerts for new customers, reviews and returns stop at 30 an hour each.
+
+### Fixed
+- Bug fixes.
 
 ## [1.1.1] - 2026-11-07
 

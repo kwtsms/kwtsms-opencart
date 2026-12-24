@@ -1,5 +1,5 @@
 {{ header }}
-{# 2026-12-06 08:22 +03: brand colours as tokens with today's values as fallback, so a store theme can override them; same in both modes, no host dark mode in OpenCart admin, #2225 #}
+{# Brand colours as variables, so a store theme can override them #}
 <style>:root{--kwtsms-orange:#FFA200;--kwtsms-blue:#79CCF2;--kwtsms-on-brand:#fff;}</style>
 <div id="content">
   <div class="page-header">
@@ -106,7 +106,7 @@
             <div class="card text-center">
               <div class="card-body p-3">
                 <div class="text-muted mb-1">{{ text_sender_id }}</div>
-                <h4 class="mb-0" id="dash-sender-id">{{ module_kwtsms_sender_id ?: (gateway_configured ? 'KWT-SMS' : '--') }}</h4>
+                <h4 class="mb-0" id="dash-sender-id">{{ (module_kwtsms_sender_id ?: (gateway_configured ? 'KWT-SMS' : '--'))|e }}</h4>
               </div>
             </div>
           </div>
@@ -196,7 +196,7 @@
               </div>
 
               {# Admin Phone Numbers #}
-              {# 2026-11-05 10:13 +03: phone placeholders in this file (admin phones, test phone, campaign numbers) use 965XXXXXXXX instead of sample numbers (they belong to real people), int-testnumber. #}
+              {# Phone placeholders use 965XXXXXXXX, never a sample number #}
               <div class="row mb-3">
                 <label class="col-sm-3 col-form-label" for="input-admin-phones">{{ entry_admin_phones }}</label>
                 <div class="col-sm-9">
@@ -328,6 +328,14 @@
                 </div>
               </div>
 
+              <div class="row mb-3">
+                <label class="col-sm-3 col-form-label" for="input-abandoned-cart-cron">{{ entry_abandoned_cart_cron }}</label>
+                <div class="col-sm-9">
+                  <input type="text" id="input-abandoned-cart-cron" value="{{ abandoned_cart_cron_url }}" class="form-control" dir="ltr" readonly onclick="this.select();" />
+                  <div class="form-text">{{ help_abandoned_cart_cron }}</div>
+                </div>
+              </div>
+
               {# COD OTP Verification #}
               <hr class="my-4"/>
               <h5 style="color: var(--kwtsms-orange, #FFA200);"><i class="fa-solid fa-shield-halved"></i> {{ text_otp_settings }}</h5>
@@ -349,7 +357,7 @@
                 <div class="col-sm-9">
                   <select name="module_kwtsms_otp_length" class="form-select" style="max-width: 120px;">
                     {% for len in [4, 5, 6, 7, 8] %}
-                      <option value="{{ len }}" {% if module_kwtsms_otp_length == len %}selected{% endif %}>{{ len }} digits</option>
+                      <option value="{{ len }}" {% if module_kwtsms_otp_length == len %}selected{% endif %}>{{ len }} {{ text_digits }}</option>
                     {% endfor %}
                   </select>
                 </div>
@@ -456,7 +464,7 @@
                   <span id="gw-senderids">
                     {% if gateway_senderids %}
                       {% for sid in gateway_senderids %}
-                      <span class="badge bg-secondary">{{ sid }}</span>
+                      <span class="badge bg-secondary">{{ sid|e }}</span>
                       {% endfor %}
                     {% else %}
                       {{ text_none }}
@@ -489,7 +497,7 @@
             {# Gateway Settings #}
             <div class="card mb-3">
               <div class="card-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
-                <i class="fa-solid fa-sliders"></i> {{ tab_gateway }} {{ tab_settings }}
+                <i class="fa-solid fa-sliders"></i> {{ text_gateway_settings }}
               </div>
               <div class="card-body">
                 <form id="form-gateway-settings">
@@ -498,7 +506,7 @@
                     <select class="form-select" id="input-sender-id" name="module_kwtsms_sender_id">
                       {% if gateway_configured and gateway_senderids %}
                         {% for sid in gateway_senderids %}
-                          <option value="{{ sid }}"{% if sid == module_kwtsms_sender_id %} selected{% endif %}>{{ sid }}</option>
+                          <option value="{{ sid|e }}"{% if sid == module_kwtsms_sender_id %} selected{% endif %}>{{ sid|e }}</option>
                         {% endfor %}
                       {% else %}
                         <option value="KWT-SMS" selected>KWT-SMS</option>
@@ -541,7 +549,7 @@
                 <div class="mb-3">
                   <label for="input-test-phone" class="form-label">{{ entry_test_phone }}</label>
                   <input type="text" class="form-control" id="input-test-phone" placeholder="965XXXXXXXX,965XXXXXXXX">
-                  <small class="form-text text-muted">Comma-separated for multiple numbers.</small>
+                  <small class="form-text text-muted">{{ help_test_phone }}</small>
                 </div>
                 <div class="mb-3">
                   <label for="input-test-message" class="form-label">{{ entry_test_message }}</label>
@@ -574,7 +582,7 @@
                 <div class="row">
                   <div class="col-md-6">
                     <label class="form-label fw-bold">{{ entry_template_en }}</label>
-                    <textarea name="templates[{{ template.id }}][body_en]" class="form-control" rows="3">{{ template.body_en }}</textarea>
+                    <textarea name="templates[{{ template.id }}][body_en]" class="form-control" rows="3" dir="ltr">{{ template.body_en }}</textarea>
                   </div>
                   <div class="col-md-6">
                     <label class="form-label fw-bold">{{ entry_template_ar }}</label>
@@ -607,7 +615,7 @@
                     </div>
                     <div class="row mt-1">
                       <div class="col-md-6">
-                        <textarea name="templates[{{ template.id }}][body_en]" class="form-control form-control-sm" rows="2" placeholder="(use default)">{{ template.body_en }}</textarea>
+                        <textarea name="templates[{{ template.id }}][body_en]" class="form-control form-control-sm" rows="2" dir="ltr" placeholder="(use default)">{{ template.body_en }}</textarea>
                       </div>
                       <div class="col-md-6">
                         <textarea name="templates[{{ template.id }}][body_ar]" class="form-control form-control-sm" rows="2" dir="rtl" placeholder="(use default)">{{ template.body_ar }}</textarea>
@@ -631,7 +639,7 @@
                 <div class="row">
                   <div class="col-md-6">
                     <label class="form-label fw-bold">{{ entry_template_en }}</label>
-                    <textarea name="templates[{{ template.id }}][body_en]" class="form-control" rows="3">{{ template.body_en }}</textarea>
+                    <textarea name="templates[{{ template.id }}][body_en]" class="form-control" rows="3" dir="ltr">{{ template.body_en }}</textarea>
                   </div>
                   <div class="col-md-6">
                     <label class="form-label fw-bold">{{ entry_template_ar }}</label>
@@ -660,7 +668,7 @@
                 <div class="row">
                   <div class="col-md-6">
                     <label class="form-label fw-bold">{{ entry_template_en }}</label>
-                    <textarea name="templates[{{ template.id }}][body_en]" class="form-control" rows="3">{{ template.body_en }}</textarea>
+                    <textarea name="templates[{{ template.id }}][body_en]" class="form-control" rows="3" dir="ltr">{{ template.body_en }}</textarea>
                   </div>
                   <div class="col-md-6">
                     <label class="form-label fw-bold">{{ entry_template_ar }}</label>
@@ -689,7 +697,7 @@
                 <div class="row">
                   <div class="col-md-6">
                     <label class="form-label fw-bold">{{ entry_template_en }}</label>
-                    <textarea name="templates[{{ template.id }}][body_en]" class="form-control" rows="3">{{ template.body_en }}</textarea>
+                    <textarea name="templates[{{ template.id }}][body_en]" class="form-control" rows="3" dir="ltr">{{ template.body_en }}</textarea>
                   </div>
                   <div class="col-md-6">
                     <label class="form-label fw-bold">{{ entry_template_ar }}</label>
@@ -775,6 +783,7 @@
             <i class="fa-solid fa-clock-rotate-left"></i> {{ text_campaign_history }}
           </div>
           <div class="card-body">
+            <div class="table-responsive">
             <table class="table table-bordered table-hover">
               <thead><tr>
                 <th>{{ column_date }}</th>
@@ -789,6 +798,7 @@
                 <tr><td colspan="7" class="text-center">{{ text_no_results }}</td></tr>
               </tbody>
             </table>
+            </div>
             <div id="campaign-history-pagination"></div>
           </div>
         </div>

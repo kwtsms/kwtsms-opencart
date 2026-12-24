@@ -43,7 +43,7 @@ $_['entry_admin_paid_statuses']     = 'Admin Paid Order Statuses';
 $_['entry_admin_problem_statuses']  = 'Admin Problem Statuses';
 $_['help_status']                   = 'Enable or disable all SMS sending globally.';
 $_['help_test_mode']                = 'When enabled, SMS messages are sent with test=1 (no delivery to handsets, credits recoverable).';
-// 2026-11-05 10:13 +03: example numbers replaced with the placeholder 965XXXXXXXX (sample numbers belong to real people), int-testnumber.
+// Example numbers use the placeholder 965XXXXXXXX, never a sample number
 $_['help_admin_phones']             = 'Comma-separated phone numbers to receive admin SMS alerts (e.g. 965XXXXXXXX,965XXXXXXXX).';
 $_['help_customer_statuses']        = 'Order statuses that trigger an SMS to the customer.';
 $_['help_admin_paid_statuses']      = 'Order statuses that trigger a "new paid order" SMS to admin.';
@@ -193,4 +193,11 @@ $_['entry_abandoned_cart_enabled']   = 'Abandoned Cart SMS';
 $_['help_abandoned_cart_enabled']    = 'Send SMS reminders to customers who left items in their cart.';
 $_['entry_abandoned_cart_delay']     = 'Delay Before Sending (minutes)';
 $_['entry_abandoned_cart_max']       = 'Max SMS per Cron Run';
+$_['entry_abandoned_cart_cron']      = 'Abandoned Cart Cron URL';
+$_['help_abandoned_cart_cron']       = 'OpenCart\'s own cron job already runs this. Use this URL only to call the reminders directly, and keep it secret.';
 $_['text_abandoned_cart_settings']   = 'Abandoned Cart Recovery';
+
+$_['text_extension'] = 'Extensions';
+$_['text_gateway_settings'] = 'Gateway Settings';
+$_['text_digits'] = 'digits';
+$_['help_test_phone'] = 'Comma-separated for multiple numbers.';

@@ -22,6 +22,10 @@ class KwtsmsGateway extends \Opencart\System\Engine\Controller {
         $username = isset($this->request->post['username']) ? trim((string)$this->request->post['username']) : '';
         $password = isset($this->request->post['password']) ? trim((string)$this->request->post['password']) : '';
 
+        // OpenCart HTML-encodes form data; the gateway needs the login as typed
+        $username = htmlspecialchars_decode($username, ENT_QUOTES);
+        $password = htmlspecialchars_decode($password, ENT_QUOTES);
+
         if ($username === '' || $password === '') {
             $json['error'] = $this->language->get('error_login');
 
@@ -210,6 +214,8 @@ class KwtsmsGateway extends \Opencart\System\Engine\Controller {
         }
 
         $senderId    = isset($this->request->post['sender_id'])    ? trim((string)$this->request->post['sender_id'])    : '';
+        // Form data arrives HTML-encoded; a Sender ID may contain &
+        $senderId    = htmlspecialchars_decode($senderId, ENT_QUOTES);
         $countryCode = isset($this->request->post['country_code']) ? (string)$this->request->post['country_code']       : '';
         $debug       = isset($this->request->post['debug'])        ? (int)$this->request->post['debug']                  : 0;
 
