@@ -37,15 +37,31 @@ class Kwtsms {
     }
 
     /**
+     * Text for a failed login. A connection problem must not read as a wrong password.
+     *
+     * @param string $reason Error text from the client library's verify().
+     */
+    public static function loginError(string $reason): string {
+        // The library's text for a wrong login names environment variables, which OpenCart does not use.
+        if ($reason === '' || strpos($reason, 'KWTSMS_USERNAME') !== false) {
+            return 'Login failed. Please check your API credentials.';
+        }
+        if (preg_match('/^(Network error|Empty response|Invalid JSON|Failed to initialize)/', $reason)) {
+            return 'Could not connect to kwtSMS. Your login was not checked. Try again in a minute. (' . $reason . ')';
+        }
+        return 'Login failed. ' . $reason;
+    }
+
+    /**
      * Authenticate with the kwtSMS gateway, store balance/senderids/coverage.
      */
     public function login(string $username, string $password): array {
         try {
             $client = new KwtSMSClient($username, $password, 'KWT-SMS', false, '', self::appName());
 
-            $balanceResult = $client->balance();
-            if ($balanceResult === null) {
-                return ['success' => false, 'error' => 'Failed to retrieve balance. Check credentials.'];
+            [$ok, $balanceResult, $reason] = $client->verify();
+            if (!$ok) {
+                return ['success' => false, 'error' => self::loginError((string)$reason)];
             }
 
             $senderidsResult = $client->senderids();
