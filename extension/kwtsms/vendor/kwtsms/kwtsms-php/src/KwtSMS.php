@@ -213,7 +213,9 @@ class KwtSMS
         $responseBody = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $error = curl_error($ch);
-        curl_close($ch);
+        if (PHP_VERSION_ID < 80000) {
+            curl_close($ch); // no effect since PHP 8.0, deprecated since 8.5
+        }
 
         if ($responseBody === false || $responseBody === '') {
             $err = [
