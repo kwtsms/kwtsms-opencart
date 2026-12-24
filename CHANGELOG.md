@@ -2,9 +2,6 @@
 
 ## [1.2.1] - 2026-12-25
 
-### Changed
-- Works on PHP 8.5 and 8.6.
-
 ### Fixed
 - Bug fixes.
 
