@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.1] - Unreleased
+
+### Changed
+- Works on PHP 8.5 and 8.6.
+
+### Fixed
+- Bug fixes.
+
 ## [1.2.0] - 2026-12-24
 
 ### Upgrade steps
