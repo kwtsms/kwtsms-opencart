@@ -1022,7 +1022,7 @@ $(document).ready(function() {
   // ---------------------------------------------------------------
   function showAlert(type, message) {
     var html = '<div class="alert alert-' + type + ' alert-dismissible fade show">';
-    html += message;
+    html += $('<div>').text(message).html();
     html += '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
     html += '</div>';
     $('#kwtsms-alert').html(html);
@@ -1703,7 +1703,7 @@ $(document).ready(function() {
       success: function(json) {
         btn.prop('disabled', false);
         if (json.error) {
-          $('#campaign-preview-result').html('<div class="alert alert-danger mb-0">' + json.error + '</div>');
+          $('#campaign-preview-result').html('<div class="alert alert-danger mb-0">' + $('<div>').text(json.error).html() + '</div>');
           return;
         }
         var html = '<div class="alert alert-info mb-0">';
@@ -1760,7 +1760,7 @@ $(document).ready(function() {
       success: function(json) {
         btn.prop('disabled', false);
         if (json.error) {
-          $('#campaign-send-result').html('<div class="alert alert-danger mb-0">' + json.error + '</div>');
+          $('#campaign-send-result').html('<div class="alert alert-danger mb-0">' + $('<div>').text(json.error).html() + '</div>');
           return;
         }
         if (json.success) {
