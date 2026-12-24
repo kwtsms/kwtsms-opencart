@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.2] - Unreleased
+
+### Changed
+- The SMS log shows *** in place of verification codes, also for messages of earlier versions.
+- Gateway login: a connection problem has its own message.
+
+### Fixed
+- Bug fixes.
+
 ## [1.2.1] - 2026-12-25
 
 ### Fixed
