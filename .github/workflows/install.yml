@@ -2,7 +2,7 @@
 # CREATED:   2026-11-07 23:06 +03
 # TASK:      opencart CI install test (int-ci-matrix)
 # AUTHOR:    M Alhassoun
-# WHAT:      Builds kwtsms.ocmod.zip like the release workflow, installs OpenCart 4.1.0.4 (PHP 8.2 and 8.6, MariaDB 10.11) from
+# WHAT:      Builds kwtsms.ocmod.zip like the release workflow, installs OpenCart 4.1.0.4 (PHP 8.2, 8.5 and 8.6, MariaDB 10.11) from
 #            .github/ci/Dockerfile with OpenCart's CLI installer, then installs the extension through the admin over HTTP
 #            (.github/ci/oc_install.py: login, Installer upload, install, Modules install) and checks the database.
 # WHY:       OpenCart was the last store plugin without an install test; the 1.1.0 zip name bug would have failed here.
@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ["8.2", "8.6"]
+        php: ["8.2", "8.5", "8.6"]
     steps:
       - uses: actions/checkout@v4
 
