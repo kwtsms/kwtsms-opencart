@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.2.2] - Unreleased
+## [1.2.2] - 2027-01-04
 
 ### Changed
 - The SMS log shows *** in place of verification codes, also for messages of earlier versions.
