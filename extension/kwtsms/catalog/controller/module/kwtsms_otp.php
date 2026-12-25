@@ -69,7 +69,7 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
             );
 
             // Send via library
-            $result = $library->send($normalized, $message, 'otp_verification');
+            $result = $library->send('+' . $normalized, $message, 'otp_verification');
 
             if (!empty($result['success']) && $result['sent'] > 0) {
                 // Mask phone for display: 96598***432
@@ -299,7 +299,7 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
                 $template
             );
 
-            $result = $library->send($normalized, $message, 'otp_verification');
+            $result = $library->send('+' . $normalized, $message, 'otp_verification');
 
             if (!empty($result['success']) && $result['sent'] > 0) {
                 $masked = substr($normalized, 0, 5) . '***' . substr($normalized, -3);

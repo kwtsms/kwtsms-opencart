@@ -37,15 +37,31 @@ class Kwtsms {
     }
 
     /**
+     * Text for a failed login. A connection problem must not read as a wrong password.
+     *
+     * @param string $reason Error text from the client library's verify().
+     */
+    public static function loginError(string $reason): string {
+        // The library's text for a wrong login names environment variables, which OpenCart does not use.
+        if ($reason === '' || strpos($reason, 'KWTSMS_USERNAME') !== false) {
+            return 'Login failed. Please check your API credentials.';
+        }
+        if (preg_match('/^(Network error|Empty response|Invalid JSON|Failed to initialize)/', $reason)) {
+            return 'Could not connect to kwtSMS. Your login was not checked. Try again in a minute. (' . $reason . ')';
+        }
+        return 'Login failed. ' . $reason;
+    }
+
+    /**
      * Authenticate with the kwtSMS gateway, store balance/senderids/coverage.
      */
     public function login(string $username, string $password): array {
         try {
             $client = new KwtSMSClient($username, $password, 'KWT-SMS', false, '', self::appName());
 
-            $balanceResult = $client->balance();
-            if ($balanceResult === null) {
-                return ['success' => false, 'error' => 'Failed to retrieve balance. Check credentials.'];
+            [$ok, $balanceResult, $reason] = $client->verify();
+            if (!$ok) {
+                return ['success' => false, 'error' => self::loginError((string)$reason)];
             }
 
             $senderidsResult = $client->senderids();
@@ -467,6 +483,11 @@ class Kwtsms {
             return '';
         }
 
+        // Written with + or 00: the country code is already there
+        if (preg_match('/^(\+|00)/', ltrim(strtr($phone, PhoneUtils::DIGITS_MAP), " \t("))) {
+            return $normalized;
+        }
+
         $defaultCode = (string)($this->config->get('module_kwtsms_country_code') ?: '965');
 
         // Up to 9 digits is a local number, even when it starts like a country code (98XXXXXX in Kuwait)
@@ -740,6 +761,11 @@ class Kwtsms {
      * Log an SMS entry to the kwtsms_sms_log table.
      */
     private function smsLog(array $data): void {
+        // A verification code works for minutes: the log must not show it.
+        if (($data['event_type'] ?? '') === 'otp_verification') {
+            $data['message'] = preg_replace('/\d{4,}/', '***', $data['message'] ?? '') ?? '***';
+        }
+
         $this->db->query("INSERT INTO `" . DB_PREFIX . "kwtsms_sms_log` SET
             `batch_id` = '" . $this->db->escape($data['batch_id'] ?? '') . "',
             `order_id` = " . (int)($data['order_id'] ?? 0) . ",
