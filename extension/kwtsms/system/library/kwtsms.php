@@ -9,6 +9,15 @@ class Kwtsms {
     private const VISITOR_EVENTS = ['customer_registered', 'admin_new_customer', 'admin_new_review', 'admin_return_request'];
     private const VISITOR_EVENTS_PER_HOUR = 30;
 
+    /** Messages where nobody waits for the page, or where the user waits for the SMS itself. */
+    private const LONG_WAIT_EVENTS = ['otp_verification', 'test_gateway', 'bulk_campaign', 'abandoned_cart'];
+    /** Longest time in seconds for one call while a shopper waits for the page. */
+    private const SHOPPER_TIMEOUT = 5;
+    /** After a call without an answer, no new call for a shopper for this many seconds. */
+    private const SILENT_SECONDS = 60;
+
+    private static int $silentSince = 0;
+
     private object $db;
     private object $config;
     private \Opencart\System\Engine\Registry $registry;
@@ -303,7 +312,15 @@ class Kwtsms {
         // 11. Single API call
         try {
             $client = new KwtSMSClient($username, $password, $senderId, $testMode, '', self::appName());
-            $result = $client->send(implode(',', $normalized), $cleanedMessage);
+            if (in_array($eventType, self::LONG_WAIT_EVENTS, true)) {
+                $result = $client->send(implode(',', $normalized), $cleanedMessage);
+            } elseif (time() - self::$silentSince < self::SILENT_SECONDS) {
+                $result = ['result' => 'ERROR', 'code' => 'NOT_TRIED', 'description' => 'Not sent: kwtSMS did not answer the call before.'];
+            } else {
+                $client->setTimeout(self::SHOPPER_TIMEOUT);
+                $result = $client->send(implode(',', $normalized), $cleanedMessage);
+                self::$silentSince = in_array($result['code'] ?? '', ['UNKNOWN_OUTCOME', 'ERR999'], true) ? time() : 0;
+            }
 
             $this->debugLog('debug', 'send', 'API response', ['result' => $result]);
 
