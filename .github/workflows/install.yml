@@ -2,7 +2,7 @@
 # CREATED:   2026-11-07 23:06 +03
 # TASK:      opencart CI install test (int-ci-matrix)
 # AUTHOR:    M Alhassoun
-# WHAT:      Builds kwtsms.ocmod.zip like the release workflow, installs OpenCart 4.1.0.4 (PHP 8.2, MariaDB 10.11) from
+# WHAT:      Builds kwtsms.ocmod.zip like the release workflow, installs OpenCart 4.1.0.4 (PHP 8.2, 8.5 and 8.6, MariaDB 10.11) from
 #            .github/ci/Dockerfile with OpenCart's CLI installer, then installs the extension through the admin over HTTP
 #            (.github/ci/oc_install.py: login, Installer upload, install, Modules install) and checks the database.
 # WHY:       OpenCart was the last store plugin without an install test; the 1.1.0 zip name bug would have failed here.
@@ -22,6 +22,10 @@ jobs:
   install:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.2", "8.5", "8.6"]
     steps:
       - uses: actions/checkout@v4
 
@@ -35,8 +39,8 @@ jobs:
         run: |
           docker network create ocnet
           docker run -d --name db --network ocnet -e MARIADB_ROOT_PASSWORD=ci -e MARIADB_DATABASE=opencart mariadb:10.11
-          docker build -q -t oc-ci .github/ci
-          docker run -d --name web --network ocnet -p 8080:80 oc-ci
+          docker build -q --build-arg PHP=${{ matrix.php }} -t oc-ci .github/ci
+          docker run -d --name web --network ocnet --add-host www.kwtsms.com:127.0.0.1 -p 8080:80 oc-ci
           for i in $(seq 1 30); do docker exec db mariadb -uroot -pci -e "select 1" >/dev/null 2>&1 && break; sleep 3; done
           openssl rand -hex 10 > /tmp/admin.pass
           docker exec web php /var/www/html/install/cli_install.php install --username ciadmin --password "$(cat /tmp/admin.pass)" \
@@ -47,6 +51,12 @@ jobs:
 
       - name: Install the extension through the admin
         run: python3 .github/ci/oc_install.py http://localhost:8080 ciadmin /tmp/admin.pass kwtsms.ocmod.zip
+
+      # A PHP notice in front of a JSON answer breaks the shop pages, so an API call must print nothing. No network: the host points to the container.
+      - name: No PHP notice from an API call
+        run: |
+          out=$(docker exec web php -d error_reporting=-1 -d display_errors=1 -r 'require "/var/www/html/extension/kwtsms/vendor/autoload.php"; (new \KwtSMS\KwtSMS("u","p","KWT-SMS",true))->balance(); echo "end";')
+          echo "$out"; [ "$out" = "end" ]
 
       - name: Database check
         run: |
