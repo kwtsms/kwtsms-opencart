@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- A notice shows when kwtSMS refuses the saved login.
+
 ## [1.2.2] - 2027-01-04
 
 ### Changed

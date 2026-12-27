@@ -80,6 +80,7 @@ class Kwtsms {
             $this->setGatewayCache('balance', $balanceResult);
             $this->setGatewayCache('senderids', $senderids);
             $this->setGatewayCache('coverage', $coverage);
+            $this->setGatewayCache('login_refused', 0);
 
             return [
                 'success'   => true,
@@ -113,12 +114,17 @@ class Kwtsms {
         try {
             $client = new KwtSMSClient($username, $password, 'KWT-SMS', false, '', self::appName());
 
+            $senderidsResult = $client->senderids();
+            $this->noteLogin($senderidsResult);
+            if (($senderidsResult['code'] ?? '') === 'ERR003') {
+                return ['success' => false, 'refused' => true, 'error' => ''];
+            }
+
             $balanceResult = $client->balance();
             if ($balanceResult === null) {
                 return ['success' => false, 'error' => 'Failed to retrieve balance.'];
             }
 
-            $senderidsResult = $client->senderids();
             $coverageResult = $client->coverage();
 
             $senderids = [];
@@ -304,6 +310,7 @@ class Kwtsms {
         try {
             $client = new KwtSMSClient($username, $password, $senderId, $testMode, '', self::appName());
             $result = $client->send(implode(',', $normalized), $cleanedMessage);
+            $this->noteLogin($result);
 
             $this->debugLog('debug', 'send', 'API response', ['result' => $result]);
 
@@ -437,6 +444,7 @@ class Kwtsms {
             // Force test mode to true
             $client = new KwtSMSClient($username, $password, $senderId, true, '', self::appName());
             $result = $client->send($norm, $cleanedMessage);
+            $this->noteLogin($result);
 
             $this->debugLog('debug', 'test_gateway', 'Test SMS API response', ['result' => $result]);
 
@@ -651,6 +659,7 @@ class Kwtsms {
                 try {
                     $client = new KwtSMSClient($username, $password, $senderId, $testMode, '', self::appName());
                     $result = $client->send(implode(',', $batch), $message);
+                    $this->noteLogin($result);
 
                     // Check for ERR013 (queue full) and retry with backoff
                     if (
@@ -810,6 +819,25 @@ class Kwtsms {
             ON DUPLICATE KEY UPDATE
             `value` = '" . $this->db->escape($jsonValue) . "',
             `updated_at` = NOW()");
+    }
+
+    /**
+     * True when kwtSMS refused the saved login at the last answer.
+     */
+    public function isLoginRefused(): bool {
+        return (bool)$this->getGatewayCache('login_refused');
+    }
+
+    /**
+     * Remember a refused login (ERR003); a good answer clears it.
+     */
+    private function noteLogin(mixed $result): void {
+        $refused = is_array($result) && ($result['code'] ?? '') === 'ERR003';
+        $ok = is_array($result) && ($result['result'] ?? '') === 'OK';
+
+        if (($refused || $ok) && $refused !== $this->isLoginRefused()) {
+            $this->setGatewayCache('login_refused', (int)$refused);
+        }
     }
 
     /**

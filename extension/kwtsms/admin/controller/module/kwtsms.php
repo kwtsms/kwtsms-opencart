@@ -115,6 +115,8 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $data['gateway_coverage']   = $this->model_extension_kwtsms_module_kwtsms_gateway->getCache('coverage');
         $data['gateway_configured'] = !empty($this->config->get('module_kwtsms_username')) && !empty($this->config->get('module_kwtsms_password'));
 
+        $data['login_refused']      = $data['gateway_configured'] && $this->model_extension_kwtsms_module_kwtsms_gateway->getCache('login_refused');
+
         // Templates from DB
         $data['templates'] = $this->model_extension_kwtsms_module_kwtsms->getTemplates();
 

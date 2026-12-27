@@ -131,6 +131,8 @@ class KwtsmsGateway extends \Opencart\System\Engine\Controller {
             $json['balance']   = $result['balance'];
             $json['senderids'] = $result['senderids'];
             $json['coverage']  = $result['coverage'];
+        } elseif (!empty($result['refused'])) {
+            $json['refused'] = true;
         } else {
             $json['error'] = !empty($result['error']) ? $result['error'] : $this->language->get('error_not_configured');
         }
