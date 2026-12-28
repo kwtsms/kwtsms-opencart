@@ -435,6 +435,30 @@ class Kwtsms extends \Opencart\System\Engine\Model {
     }
 
     /**
+     * Check the limits and create a code in one step. The lock makes requests in the same moment check and
+     * write one after the other; no SMS is sent while it is held.
+     *
+     * @return array|null ['id' => int, 'code' => string], or null when a limit is reached
+     */
+    public function requestOtp(string $phone, string $ip, int $maxPhone, int $maxIp, int $codeLength, int $expiryMinutes): ?array {
+        $lock = "'kwtsms_" . md5(DB_DATABASE . '|' . DB_PREFIX . '|otp') . "'";
+
+        if ((int)$this->db->query("SELECT GET_LOCK(" . $lock . ", 5) AS `got`")->row['got'] !== 1) {
+            return null;
+        }
+
+        try {
+            if (!$this->checkOtpRateLimit($phone, $ip, $maxPhone, $maxIp)['allowed']) {
+                return null;
+            }
+
+            return $this->createOtp($phone, $ip, $codeLength, $expiryMinutes);
+        } finally {
+            $this->db->query("SELECT RELEASE_LOCK(" . $lock . ")");
+        }
+    }
+
+    /**
      * Find abandoned carts: customers with idle carts older than $delayMinutes
      * who have a phone number and have not placed an order in the delay period.
      *
