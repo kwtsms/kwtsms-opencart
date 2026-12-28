@@ -23,6 +23,7 @@ $_['text_test_mode']       = 'الإرسال التجريبي';
 $_['text_gateway_status']  = 'البوابة';
 $_['text_global_status']   = 'الإضافة';
 $_['text_debug_status']    = 'سجل التصحيح';
+$_['text_login_refused']   = 'رفضت kwtSMS اسم المستخدم أو كلمة السر لبوابة الإرسال. لا تُرسل أي رسالة. اضغط "تسجيل الخروج" في تبويب البوابة، ثم سجّل الدخول مرة أخرى.';
 $_['text_connected']       = 'متصل';
 $_['text_disconnected']    = 'غير متصل';
 $_['text_on']              = 'مفعل';
