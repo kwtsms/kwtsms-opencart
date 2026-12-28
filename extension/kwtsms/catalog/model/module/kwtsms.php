@@ -438,9 +438,12 @@ class Kwtsms extends \Opencart\System\Engine\Model {
      * Check the limits and create a code in one step. The lock makes requests in the same moment check and
      * write one after the other; no SMS is sent while it is held.
      *
-     * @return array|null ['id' => int, 'code' => string], or null when a limit is reached
+     * While the last code of this phone is still open and younger than $cooldown seconds, no new one is made:
+     * the answer then has 'wait' (seconds left) and no 'code'.
+     *
+     * @return array|null ['id' => int, 'code' => string], ['wait' => int], or null when a limit is reached
      */
-    public function requestOtp(string $phone, string $ip, int $maxPhone, int $maxIp, int $codeLength, int $expiryMinutes): ?array {
+    public function requestOtp(string $phone, string $ip, int $maxPhone, int $maxIp, int $codeLength, int $expiryMinutes, int $cooldown): ?array {
         $lock = "'kwtsms_" . md5(DB_DATABASE . '|' . DB_PREFIX . '|otp') . "'";
 
         if ((int)$this->db->query("SELECT GET_LOCK(" . $lock . ", 5) AS `got`")->row['got'] !== 1) {
@@ -448,6 +451,16 @@ class Kwtsms extends \Opencart\System\Engine\Model {
         }
 
         try {
+            $last = $this->db->query("SELECT TIMESTAMPDIFF(SECOND, `created_at`, NOW()) AS `age` FROM `" . DB_PREFIX . "kwtsms_otp_attempts`
+                WHERE `phone` = '" . $this->db->escape($phone) . "'
+                AND `status` = 'sent'
+                AND `expires_at` > NOW()
+                ORDER BY `id` DESC LIMIT 1");
+
+            if ($last->num_rows && (int)$last->row['age'] < $cooldown) {
+                return ['wait' => $cooldown - (int)$last->row['age']];
+            }
+
             if (!$this->checkOtpRateLimit($phone, $ip, $maxPhone, $maxIp)['allowed']) {
                 return null;
             }
@@ -456,6 +469,13 @@ class Kwtsms extends \Opencart\System\Engine\Model {
         } finally {
             $this->db->query("SELECT RELEASE_LOCK(" . $lock . ")");
         }
+    }
+
+    /**
+     * Close a code whose SMS did not go out, so the customer can ask again at once.
+     */
+    public function cancelOtp(int $id): void {
+        $this->db->query("UPDATE `" . DB_PREFIX . "kwtsms_otp_attempts` SET `status` = 'expired' WHERE `id` = " . $id . " AND `status` = 'sent'");
     }
 
     /**
