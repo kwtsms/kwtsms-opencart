@@ -389,17 +389,27 @@ class Kwtsms extends \Opencart\System\Engine\Model {
 
         $row = $query->row;
 
+        // Count the try before the compare, in one statement: parallel guesses cannot get more than 3.
+        $this->db->query("UPDATE `" . DB_PREFIX . "kwtsms_otp_attempts` SET `attempts` = `attempts` + 1 WHERE `id` = " . (int)$row['id'] . " AND `status` = 'sent' AND `attempts` < 3");
+        if (!$this->db->countAffected()) {
+            return ['valid' => false, 'error' => 'failed'];
+        }
+
         if (!hash_equals((string)$row['otp_code'], $this->codeHash($phone, $code))) {
-            $attempts = (int)$row['attempts'] + 1;
+            $attempts = (int)$this->db->query("SELECT `attempts` FROM `" . DB_PREFIX . "kwtsms_otp_attempts` WHERE `id` = " . (int)$row['id'])->row['attempts'];
             if ($attempts >= 3) {
-                $this->db->query("UPDATE `" . DB_PREFIX . "kwtsms_otp_attempts` SET `status` = 'failed', `attempts` = " . $attempts . " WHERE `id` = " . (int)$row['id']);
+                $this->db->query("UPDATE `" . DB_PREFIX . "kwtsms_otp_attempts` SET `status` = 'failed' WHERE `id` = " . (int)$row['id'] . " AND `status` = 'sent'");
                 return ['valid' => false, 'error' => 'failed'];
             }
-            $this->db->query("UPDATE `" . DB_PREFIX . "kwtsms_otp_attempts` SET `attempts` = " . $attempts . " WHERE `id` = " . (int)$row['id']);
             return ['valid' => false, 'error' => 'invalid', 'remaining' => 3 - $attempts];
         }
 
-        $this->db->query("UPDATE `" . DB_PREFIX . "kwtsms_otp_attempts` SET `status` = 'verified' WHERE `id` = " . (int)$row['id']);
+        // A code works one time, also when it comes twice in the same moment.
+        $this->db->query("UPDATE `" . DB_PREFIX . "kwtsms_otp_attempts` SET `status` = 'verified' WHERE `id` = " . (int)$row['id'] . " AND `status` = 'sent'");
+        if (!$this->db->countAffected()) {
+            return ['valid' => false, 'error' => 'expired'];
+        }
+
         return ['valid' => true];
     }
 
