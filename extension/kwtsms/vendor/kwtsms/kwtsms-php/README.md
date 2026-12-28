@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-header-dark.png">
+  <img alt="kwtSMS for PHP: SMS and OTP through kwtSMS" src=".github/assets/readme-header-light.png">
+</picture>
+
 # kwtSMS PHP Client
 
 [![Latest Version](https://img.shields.io/packagist/v/kwtsms/kwtsms.svg?style=flat-square)](https://packagist.org/packages/kwtsms/kwtsms)
@@ -12,7 +17,7 @@ kwtSMS API Client for PHP. Official library to interface with the Kuwait SMS gat
 
 ## About kwtSMS
 
-kwtSMS is a Kuwait-based SMS gateway trusted by businesses to deliver messages worldwide, with private Sender IDs, free API testing, non-expiring credits, and competitive flat-rate pricing. Open a free account in under a minute, no paperwork required. [Get started](https://www.kwtsms.com/signup/)
+kwtSMS is a Kuwait-based SMS gateway trusted by businesses to deliver messages worldwide, with private Sender IDs, free API testing, non-expiring credits, and competitive flat-rate pricing. Open a free account in under a minute, no paperwork required. [Get started](https://www.kwtsms.com/cportal/signup/?utm_source=php&utm_medium=readme&utm_campaign=integrations)
 
 ---
 
@@ -69,8 +74,8 @@ Create a `.env` file in your project root (add it to `.gitignore`):
 KWTSMS_USERNAME=php_username        # API user, NOT your phone number or website login
 KWTSMS_PASSWORD=php_password
 KWTSMS_SENDER_ID=KWT-SMS            # Replace with a private Sender ID before going live
-KWTSMS_TEST_MODE=1                  # Set to 0 when ready to deliver real messages
-KWTSMS_LOG_FILE=kwtsms.log          # Path for NDJSON request log. Leave empty to disable.
+KWTSMS_TEST_MODE=1                  # 1, true, yes or on (any case, spaces ignored) = test mode; any other value or unset = live
+KWTSMS_LOG_FILE=                    # Optional request log (phone numbers, texts): full path OUTSIDE the web root. Empty = off.
 ```
 
 Credentials are at: kwtsms.com → Account → API.
@@ -99,7 +104,7 @@ $sms = new KwtSMS(
     'php_password',
     'MY-BRAND',           // sender ID
     false,                // test mode
-    'storage/kwtsms.log'  // log file; empty string disables logging
+    '/var/log/myapp/kwtsms.log'  // optional log file, outside the web root; default: no file
 );
 ```
 
@@ -178,7 +183,7 @@ $result = $sms->send('965XXXXXXXX,96512345678', 'Bulk announcement');
 - Cleans the message via `MessageUtils::clean_message()` (see below)
 - Returns ERR009 locally (no API call, no credits consumed) if the message is empty or becomes empty after cleaning
 - Splits >200 numbers into 200-number batches with 0.5s inter-batch delay
-- Retries ERR013 (queue full) automatically: 30s, 60s, 120s backoff, up to 4 attempts
+- Bulk sends (>200 numbers) retry ERR013 (queue full) automatically: 30s, 60s, 120s backoff, up to 4 attempts; a single send returns ERR013
 
 **Success response (single / ≤200 numbers):**
 
@@ -217,8 +222,24 @@ $result = $sms->send('965XXXXXXXX,96512345678', 'Bulk announcement');
 }
 ```
 
+**Unknown outcome and `clientRef`:**
+
+- If a send may have reached kwtSMS but the answer was lost (timeout after connecting, connection reset, empty reply, 5xx or non-JSON body), the result is `code` `UNKNOWN_OUTCOME`. Check the Sending Queue or message reports in your account before you send again. It is never retried automatically. `ERR999` means the request never reached kwtSMS (DNS, connect or TLS failure).
+- Optional fourth argument `$clientRef` (max 128 characters, up to 200 numbers per call, kept in this object only, never sent to the API): the same reference after an OK or unknown result returns that result and sends nothing. An API error does not keep the reference. Only the last 1000 references are remembered; older ones are dropped.
+
+```php
+$result = $sms->send('965XXXXXXXX', 'Your code is 123456', null, 'order-1042-otp');
+if (($result['code'] ?? '') === 'UNKNOWN_OUTCOME') {
+    echo $result['action']; // check the account before you send again
+}
+```
+
+**Time limit:** one API call takes at most 15 seconds. When a visitor waits for the page, set a shorter time: `$sms->setTimeout(5);`
+
 Always save `msg-id` (needed for status/DLR lookups) and `balance-after`
 (avoids an extra `/balance/` call).
+
+Credit values (`points-charged`, `balance-after`, balance) use the exact decimal values when the API sends them.
 
 ---
 
@@ -420,7 +441,8 @@ Never expose raw `ERR0XX` codes to end users.
 | Country not supported | ERR026 | "SMS delivery to this country is not available." |
 | Rate limited | ERR028 | "Please wait before requesting another code." |
 | Message rejected | ERR031, ERR032 | "Your message could not be sent. Please try again." |
-| Queue full | ERR013 | Handled automatically by bulk retry; surface only if all retries fail |
+| Queue full | ERR013 | Bulk sends retry automatically; a single send returns it, wait and send again |
+| Outcome unknown | UNKNOWN_OUTCOME | "We could not confirm the message. Please check before you send again." |
 | Network error | ERR999 | "Could not connect to SMS service. Please try again." |
 
 ---
@@ -449,7 +471,7 @@ Every API request carries the User-Agent `kwtsms-php/<version>`: the library nam
 personal or customer data. Pass your own product token as the sixth constructor argument to put it in front:
 
 ```php
-$sms = new KwtSMS($user, $pass, 'MY-SENDER', false, 'kwtsms.log', 'my-shop/2.1.0');
+$sms = new KwtSMS($user, $pass, 'MY-SENDER', false, '', 'my-shop/2.1.0');
 // User-Agent: my-shop/2.1.0 kwtsms-php/1.8.0
 ```
 
@@ -514,10 +536,27 @@ kwtsms.com → Account → API.
 
 **Can I send to international numbers?**
 
-International sending is disabled by default. Contact kwtSMS support to activate
-specific country prefixes. Use `coverage()` to see which are currently active.
-Note: enabling international coverage increases bot/abuse exposure. Implement
-rate limiting and CAPTCHA before enabling.
+Yes, to about 200 countries. On new accounts international sending is off. Ask kwtSMS support to open the countries you need. International sending has a daily limit; over it, the API returns ERR035. The countries and prices are on https://www.kwtsms.com/coverage/.
+
+Rules in short:
+- Transactional messages only (OTP, payment links). No bulk or promotional messages.
+- The Sender ID abroad is KWT-SMS. You can register your own Sender ID in a country only if you hold an active business license in that country (same name as in Kuwait).
+- Many networks abroad filter messages with links, and the credits are still deducted.
+- International traffic has limits (share of your traffic, warnings and a daily maximum). International coverage also raises your exposure to bot abuse, so protect your OTP and sign-up forms (CAPTCHA, rate limits).
+
+Current rules, limits and credits per country: https://www.kwtsms.com/faq/send-international-sms-messages.html
+
+**Why does my message show "KWT-SMS" as the sender abroad?**
+
+Outside Kuwait, messages are sent with the Sender ID KWT-SMS. Your own Sender ID works in another country only if you hold an active business licence in that country (same name as in Kuwait). Inside Kuwait, your own Sender ID shows as usual.
+
+<div dir="rtl">
+
+**لماذا يظهر اسم المرسل "KWT-SMS" عند الإرسال إلى خارج الكويت؟**
+
+خارج الكويت تُرسل الرسائل باسم المرسل KWT-SMS. لا يعمل اسم المرسل الخاص بكم في دولة أخرى إلا إذا كان لديكم ترخيص تجاري ساري في تلك الدولة (بنفس الاسم المستخدم في الكويت). داخل الكويت يظهر اسم المرسل الخاص بكم كالمعتاد.
+
+</div>
 
 ---
 

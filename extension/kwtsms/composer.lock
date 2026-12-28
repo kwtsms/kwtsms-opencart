@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "kwtsms/kwtsms-php",
-            "version": "v1.8.1",
+            "version": "v1.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/kwtsms/kwtsms-php.git",
-                "reference": "f4d7acf2420b8f229b9b3994a2786b1d399bd072"
+                "reference": "d0bf95874d3eb39cea047e19acca9cb0afcf1a7e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/kwtsms/kwtsms-php/zipball/f4d7acf2420b8f229b9b3994a2786b1d399bd072",
-                "reference": "f4d7acf2420b8f229b9b3994a2786b1d399bd072",
+                "url": "https://api.github.com/repos/kwtsms/kwtsms-php/zipball/d0bf95874d3eb39cea047e19acca9cb0afcf1a7e",
+                "reference": "d0bf95874d3eb39cea047e19acca9cb0afcf1a7e",
                 "shasum": ""
             },
             "require": {
@@ -27,7 +27,7 @@
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3.65",
-                "phpstan/phpstan": "^1.10",
+                "phpstan/phpstan": "^1.10 || ^2.0",
                 "phpunit/phpunit": "^9.6"
             },
             "type": "library",
@@ -44,7 +44,7 @@
                 {
                     "name": "M Alhassoun",
                     "email": "support@kwtsms.com",
-                    "homepage": "https://boxlink.net"
+                    "homepage": "https://www.kwtsms.com"
                 }
             ],
             "description": "kwtSMS API Client for PHP. Official library to interface with the Kuwait SMS gateway (kwtsms.com)",
@@ -62,7 +62,7 @@
                 "issues": "https://github.com/kwtsms/kwtsms-php/issues",
                 "source": "https://github.com/kwtsms/kwtsms-php"
             },
-            "time": "2026-11-06T08:15:17+00:00"
+            "time": "2026-12-28T09:00:25+00:00"
         }
     ],
     "packages-dev": [],
