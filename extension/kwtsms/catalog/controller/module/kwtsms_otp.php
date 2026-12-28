@@ -43,18 +43,26 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
             $maxIp = (int)($this->config->get('module_kwtsms_otp_max_per_ip') ?: 10);
             $ip = $this->request->server['REMOTE_ADDR'] ?? '0.0.0.0';
 
-            $rateCheck = $this->model_extension_kwtsms_module_kwtsms->checkOtpRateLimit($normalized, $ip, $maxPhone, $maxIp);
-            if (!$rateCheck['allowed']) {
+            $codeLength = (int)($this->config->get('module_kwtsms_otp_length') ?: 6);
+            $expiryMinutes = (int)($this->config->get('module_kwtsms_otp_expiry') ?: 5);
+            $cooldown = (int)($this->config->get('module_kwtsms_otp_resend_cooldown') ?: 60);
+
+            $otp = $this->model_extension_kwtsms_module_kwtsms->requestOtp($normalized, $ip, $maxPhone, $maxIp, $codeLength, $expiryMinutes, $cooldown);
+            if ($otp === null) {
                 $this->load->language('extension/kwtsms/module/kwtsms');
                 $json['error'] = $this->language->get('text_otp_rate_limit');
                 $this->outputJson($json);
                 return;
             }
 
-            // Create OTP
-            $codeLength = (int)($this->config->get('module_kwtsms_otp_length') ?: 6);
-            $expiryMinutes = (int)($this->config->get('module_kwtsms_otp_expiry') ?: 5);
-            $otp = $this->model_extension_kwtsms_module_kwtsms->createOtp($normalized, $ip, $codeLength, $expiryMinutes);
+            // The last code is still open: show the code form again, send nothing
+            if (isset($otp['wait'])) {
+                $json['success'] = true;
+                $json['phone_masked'] = substr($normalized, 0, 5) . '***' . substr($normalized, -3);
+                $json['resend_cooldown'] = $otp['wait'];
+                $this->outputJson($json);
+                return;
+            }
 
             // Build message from template
             $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('otp_verification', 'en');
@@ -74,12 +82,12 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
             if (!empty($result['success']) && $result['sent'] > 0) {
                 // Mask phone for display: 96598***432
                 $masked = substr($normalized, 0, 5) . '***' . substr($normalized, -3);
-                $cooldown = (int)($this->config->get('module_kwtsms_otp_resend_cooldown') ?: 60);
 
                 $json['success'] = true;
                 $json['phone_masked'] = $masked;
                 $json['resend_cooldown'] = $cooldown;
             } else {
+                $this->model_extension_kwtsms_module_kwtsms->cancelOtp((int)$otp['id']);
                 $this->load->language('extension/kwtsms/module/kwtsms');
                 $json['error'] = $this->language->get('text_otp_send_failed');
             }
@@ -277,17 +285,26 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
             $maxIp = (int)($this->config->get('module_kwtsms_otp_max_per_ip') ?: 10);
             $ip = $this->request->server['REMOTE_ADDR'] ?? '0.0.0.0';
 
-            $rateCheck = $this->model_extension_kwtsms_module_kwtsms->checkOtpRateLimit($normalized, $ip, $maxPhone, $maxIp);
-            if (!$rateCheck['allowed']) {
+            $codeLength = (int)($this->config->get('module_kwtsms_otp_length') ?: 6);
+            $expiryMinutes = (int)($this->config->get('module_kwtsms_otp_expiry') ?: 5);
+            $cooldown = (int)($this->config->get('module_kwtsms_otp_resend_cooldown') ?: 60);
+
+            $otp = $this->model_extension_kwtsms_module_kwtsms->requestOtp($normalized, $ip, $maxPhone, $maxIp, $codeLength, $expiryMinutes, $cooldown);
+            if ($otp === null) {
                 $json['error'] = 'Too many requests. Please try again later.';
                 $this->outputJson($json);
                 return;
             }
 
-            // Create and send OTP
-            $codeLength = (int)($this->config->get('module_kwtsms_otp_length') ?: 6);
-            $expiryMinutes = (int)($this->config->get('module_kwtsms_otp_expiry') ?: 5);
-            $otp = $this->model_extension_kwtsms_module_kwtsms->createOtp($normalized, $ip, $codeLength, $expiryMinutes);
+            // The last code is still open: show the code form again, send nothing
+            if (isset($otp['wait'])) {
+                $json['success'] = true;
+                $json['phone_masked'] = substr($normalized, 0, 5) . '***' . substr($normalized, -3);
+                $json['phone'] = $normalized;
+                $json['resend_cooldown'] = $otp['wait'];
+                $this->outputJson($json);
+                return;
+            }
 
             $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('otp_verification', 'en');
             if (empty($template)) {
@@ -306,8 +323,9 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
                 $json['success'] = true;
                 $json['phone_masked'] = $masked;
                 $json['phone'] = $normalized;
-                $json['resend_cooldown'] = (int)($this->config->get('module_kwtsms_otp_resend_cooldown') ?: 60);
+                $json['resend_cooldown'] = $cooldown;
             } else {
+                $this->model_extension_kwtsms_module_kwtsms->cancelOtp((int)$otp['id']);
                 $json['skip'] = true; $this->clearLoginPending(); // Can't send OTP, let them in
             }
         } catch (\Throwable $e) {
