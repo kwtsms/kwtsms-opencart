@@ -54,6 +54,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         $data['abandoned_cart_cron_url'] = '';
         if ($canModify) {
             $this->repairModelEvents();
+            $this->model_extension_kwtsms_module_kwtsms->hideOldCodes();
             $data['abandoned_cart_cron_url'] = HTTP_CATALOG . 'index.php?route=extension/kwtsms/module/kwtsms_cart.cron&key=' . $this->ensureCronSecret();
         }
 
@@ -180,6 +181,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         // 1. Create database tables
         $this->load->model('extension/kwtsms/module/kwtsms');
         $this->model_extension_kwtsms_module_kwtsms->install();
+        $this->model_extension_kwtsms_module_kwtsms->hideOldCodes();
 
         // 2. Register events
         $this->load->model('setting/event');
