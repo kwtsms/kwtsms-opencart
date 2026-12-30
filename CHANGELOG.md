@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+## [1.3.0] - 2026-12-30
+
+### Changed
+- A notice shows when kwtSMS refuses the saved API username or API password.
+- Checkout and account pages wait at most 5 seconds for kwtSMS.
+
+### Fixed
+- Bug fixes.
+
 ## [1.2.2] - 2026-12-29
 
 ### Changed

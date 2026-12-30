@@ -51,7 +51,7 @@ Open an issue at [github.com/kwtsms/kwtsms-php/issues/new](https://github.com/kw
 
 ## Suggesting Features
 
-Open a [GitHub Discussion](https://github.com/kwtsms/kwtsms-php/discussions)
+Open a [GitHub issue](https://github.com/kwtsms/kwtsms-php/issues)
 or an issue tagged `enhancement`. Describe the problem, your proposed solution,
 and any alternatives considered.
 
@@ -83,7 +83,7 @@ KWTSMS_USERNAME=
 KWTSMS_PASSWORD=
 KWTSMS_SENDER_ID=KWT-SMS
 KWTSMS_TEST_MODE=1
-KWTSMS_LOG_FILE=kwtsms.log
+KWTSMS_LOG_FILE=
 ```
 
 ---
@@ -232,6 +232,6 @@ Maintainers handle version tagging and Packagist releases.
 
 ## Questions?
 
-Open a [GitHub Discussion](https://github.com/kwtsms/kwtsms-php/discussions)
+Open a [GitHub issue](https://github.com/kwtsms/kwtsms-php/issues)
 for general questions. For kwtSMS API questions (not library bugs), contact
 [kwtSMS support](https://www.kwtsms.com/support.html).

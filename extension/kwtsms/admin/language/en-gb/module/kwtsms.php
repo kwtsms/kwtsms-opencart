@@ -23,6 +23,7 @@ $_['text_test_mode']       = 'Test Mode';
 $_['text_gateway_status']  = 'Gateway';
 $_['text_global_status']   = 'SMS Module';
 $_['text_debug_status']    = 'Debug Log';
+$_['text_login_refused']   = 'kwtSMS refused the saved API username or API password. No SMS is sent. Click Logout on the Gateway tab, then log in again.';
 $_['text_connected']       = 'Connected';
 $_['text_disconnected']    = 'Disconnected';
 $_['text_on']              = 'On';
