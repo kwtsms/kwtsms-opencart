@@ -8,9 +8,10 @@ class KwtsmsCampaign extends \Opencart\System\Engine\Controller {
      */
     public function preview(): void {
         $json = [];
+        $this->load->language('extension/kwtsms/module/kwtsms');
 
         if (!$this->user->hasPermission('access', 'extension/kwtsms/module/kwtsms_campaign')) {
-            $json['error'] = 'Permission denied.';
+            $json['error'] = $this->language->get('error_permission');
 
             $this->response->addHeader('Content-Type: application/json');
             $this->response->setOutput(json_encode($json));
@@ -44,9 +45,10 @@ class KwtsmsCampaign extends \Opencart\System\Engine\Controller {
      */
     public function send(): void {
         $json = [];
+        $this->load->language('extension/kwtsms/module/kwtsms');
 
         if (!$this->user->hasPermission('modify', 'extension/kwtsms/module/kwtsms_campaign')) {
-            $json['error'] = 'Permission denied.';
+            $json['error'] = $this->language->get('error_permission');
 
             $this->response->addHeader('Content-Type: application/json');
             $this->response->setOutput(json_encode($json));
@@ -60,7 +62,7 @@ class KwtsmsCampaign extends \Opencart\System\Engine\Controller {
         $name = trim($this->request->post['name'] ?? 'Untitled Campaign');
 
         if (empty($message)) {
-            $json['error'] = 'Message is required.';
+            $json['error'] = $this->language->get('error_message_required');
 
             $this->response->addHeader('Content-Type: application/json');
             $this->response->setOutput(json_encode($json));
@@ -76,7 +78,7 @@ class KwtsmsCampaign extends \Opencart\System\Engine\Controller {
         }
 
         if (empty($phones)) {
-            $json['error'] = 'No recipients found.';
+            $json['error'] = $this->language->get('text_campaign_no_recipients');
 
             $this->response->addHeader('Content-Type: application/json');
             $this->response->setOutput(json_encode($json));
@@ -128,9 +130,10 @@ class KwtsmsCampaign extends \Opencart\System\Engine\Controller {
      */
     public function history(): void {
         $json = [];
+        $this->load->language('extension/kwtsms/module/kwtsms');
 
         if (!$this->user->hasPermission('access', 'extension/kwtsms/module/kwtsms_campaign')) {
-            $json['error'] = 'Permission denied.';
+            $json['error'] = $this->language->get('error_permission');
 
             $this->response->addHeader('Content-Type: application/json');
             $this->response->setOutput(json_encode($json));

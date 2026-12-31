@@ -16,6 +16,11 @@ $_['text_otp_rate_limit']     = 'Too many requests. Please try again later.';
 $_['text_otp_failed']         = 'Too many failed attempts. Please request a new code.';
 $_['text_otp_send_failed']    = 'Failed to send verification code. Please try again.';
 $_['text_otp_required']       = 'Please verify your phone number with the code we sent first.';
+$_['text_otp_unavailable'] = 'Verification is not available.';
+$_['text_otp_phone_required'] = 'Phone number is required.';
+$_['text_otp_phone_invalid'] = 'Invalid phone number.';
+$_['text_otp_fields_required'] = 'Phone number and code are required.';
+$_['text_otp_error'] = 'An error occurred. Please try again.';
 
 // Auth OTP
 $_['text_otp_register_title'] = 'Phone Verification';

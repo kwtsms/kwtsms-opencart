@@ -6,7 +6,7 @@
     <div class="modal-content">
       <div class="modal-header" style="background-color: var(--kwtsms-orange, #FFA200); color: var(--kwtsms-on-brand, #fff);">
         <h5 class="modal-title"><i class="fa-solid fa-shield-halved"></i> {{ text_otp_title }}</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" style="margin: 0; margin-inline-start: auto;"></button>
       </div>
       <div class="modal-body">
         <div id="kwtsms-otp-status" class="mb-3"></div>
@@ -59,7 +59,7 @@
   function sendOtp() {
     var phone = getCheckoutPhone();
     if (!phone) {
-      $('#kwtsms-otp-status').html('<div class="alert alert-danger">Phone number is required.</div>');
+      $('#kwtsms-otp-status').html('<div class="alert alert-danger">' + '{{ text_otp_phone_required|escape('js') }}' + '</div>');
       return;
     }
 
@@ -76,12 +76,12 @@
           $('#kwtsms-otp-status').html('<div class="alert alert-danger">' + json.error + '</div>');
           $('#kwtsms-otp-resend-btn').prop('disabled', false);
         } else if (json.success) {
-          $('#kwtsms-otp-status').html('<div class="alert alert-info">Code sent to ' + json.phone_masked + '</div>');
+          $('#kwtsms-otp-status').html('<div class="alert alert-info">' + '{{ text_otp_message|escape('js') }}'.replace('%s', '\u2066' + json.phone_masked + '\u2069') + '</div>');
           startResendTimer(json.resend_cooldown || RESEND_COOLDOWN);
         }
       },
       error: function() {
-        $('#kwtsms-otp-status').html('<div class="alert alert-danger">Failed to send code.</div>');
+        $('#kwtsms-otp-status').html('<div class="alert alert-danger">' + '{{ text_otp_send_failed|escape('js') }}' + '</div>');
         $('#kwtsms-otp-resend-btn').prop('disabled', false);
       }
     });
@@ -89,7 +89,7 @@
 
   function startResendTimer(seconds) {
     var remaining = seconds;
-    $('#kwtsms-otp-resend-btn').prop('disabled', true).text('Resend in ' + remaining + 's');
+    $('#kwtsms-otp-resend-btn').prop('disabled', true).text('{{ text_otp_resend_in|escape('js') }}'.replace('%s', remaining));
 
     if (resendTimer) clearInterval(resendTimer);
     resendTimer = setInterval(function() {
@@ -98,7 +98,7 @@
         clearInterval(resendTimer);
         $('#kwtsms-otp-resend-btn').prop('disabled', false).text('{{ text_otp_resend }}');
       } else {
-        $('#kwtsms-otp-resend-btn').text('Resend in ' + remaining + 's');
+        $('#kwtsms-otp-resend-btn').text('{{ text_otp_resend_in|escape('js') }}'.replace('%s', remaining));
       }
     }, 1000);
   }
@@ -131,7 +131,7 @@
       },
       error: function() {
         $('#kwtsms-otp-verify-btn').prop('disabled', false);
-        $('#kwtsms-otp-status').html('<div class="alert alert-danger">Verification failed.</div>');
+        $('#kwtsms-otp-status').html('<div class="alert alert-danger">' + '{{ text_otp_error|escape('js') }}' + '</div>');
       }
     });
   });

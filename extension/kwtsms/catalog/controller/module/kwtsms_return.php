@@ -50,7 +50,7 @@ class KwtsmsReturn extends \Opencart\System\Engine\Controller {
             }
 
             // 8. Get template (always English for admin)
-            $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('admin_return_request', 'en');
+            $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('admin_return_request', $this->model_extension_kwtsms_module_kwtsms->ownerLanguage());
 
             if (empty($template)) {
                 return;

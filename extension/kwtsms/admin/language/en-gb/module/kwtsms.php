@@ -143,6 +143,12 @@ $_['text_event_admin_new_customer']  = 'New Customer Registration Alert';
 $_['text_event_low_stock']           = 'Low Stock Alert';
 $_['text_event_admin_new_review']    = 'New Product Review Alert';
 $_['text_event_admin_return_request'] = 'Return Request Alert';
+$_['text_event_order_status_change'] = 'Order status SMS to the customer (default)';
+$_['text_event_order_status'] = 'Order status';
+$_['text_event_admin_new_order'] = 'New paid order alert';
+$_['text_event_admin_problem_order'] = 'Problem order alert';
+$_['text_event_otp_verification'] = 'Verification code';
+$_['text_event_abandoned_cart'] = 'Abandoned cart reminder';
 
 // Templates - Categories
 $_['text_template_category_order']    = 'Order Notifications';
@@ -202,3 +208,7 @@ $_['text_extension'] = 'Extensions';
 $_['text_gateway_settings'] = 'Gateway Settings';
 $_['text_digits'] = 'digits';
 $_['help_test_phone'] = 'Comma-separated for multiple numbers.';
+$_['text_use_default'] = '(use default)';
+$_['text_sms_queued'] = 'Queued';
+$_['error_generic'] = 'An error occurred. Please try again.';
+$_['error_load'] = 'The list could not be loaded. Please try again.';

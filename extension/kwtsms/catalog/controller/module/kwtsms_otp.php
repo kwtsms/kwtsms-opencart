@@ -5,6 +5,7 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
 
     public function send(): void {
         $json = [];
+        $this->load->language('extension/kwtsms/module/kwtsms');
 
         try {
             // Check extension enabled + at least one OTP feature enabled
@@ -13,14 +14,14 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
                 || $this->config->get('module_kwtsms_otp_login_enabled');
 
             if (!$this->config->get('module_kwtsms_status') || !$this->config->get('module_kwtsms_username') || !$otpEnabled) {
-                $json['error'] = 'OTP verification is not available.';
+                $json['error'] = $this->language->get('text_otp_unavailable');
                 $this->outputJson($json);
                 return;
             }
 
             $phone = isset($this->request->post['phone']) ? trim((string)$this->request->post['phone']) : '';
             if (empty($phone)) {
-                $json['error'] = 'Phone number is required.';
+                $json['error'] = $this->language->get('text_otp_phone_required');
                 $this->outputJson($json);
                 return;
             }
@@ -31,7 +32,7 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
             $normalized = $library->normalize($phone);
 
             if (!$library->verify($normalized)) {
-                $json['error'] = 'Invalid phone number.';
+                $json['error'] = $this->language->get('text_otp_phone_invalid');
                 $this->outputJson($json);
                 return;
             }
@@ -49,7 +50,6 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
 
             $otp = $this->model_extension_kwtsms_module_kwtsms->requestOtp($normalized, $ip, $maxPhone, $maxIp, $codeLength, $expiryMinutes, $cooldown);
             if ($otp === null) {
-                $this->load->language('extension/kwtsms/module/kwtsms');
                 $json['error'] = $this->language->get('text_otp_rate_limit');
                 $this->outputJson($json);
                 return;
@@ -65,7 +65,7 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
             }
 
             // Build message from template
-            $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('otp_verification', 'en');
+            $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('otp_verification', $this->smsLanguage());
             if (empty($template)) {
                 $template = 'Your verification code for {store_name} is: {otp_code}. Valid for {expiry_minutes} minutes.';
             }
@@ -88,11 +88,10 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
                 $json['resend_cooldown'] = $cooldown;
             } else {
                 $this->model_extension_kwtsms_module_kwtsms->cancelOtp((int)$otp['id']);
-                $this->load->language('extension/kwtsms/module/kwtsms');
                 $json['error'] = $this->language->get('text_otp_send_failed');
             }
         } catch (\Throwable $e) {
-            $json['error'] = 'An error occurred. Please try again.';
+            $json['error'] = $this->language->get('text_otp_error');
         }
 
         $this->outputJson($json);
@@ -100,13 +99,14 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
 
     public function verify(): void {
         $json = [];
+        $this->load->language('extension/kwtsms/module/kwtsms');
 
         try {
             $phone = isset($this->request->post['phone']) ? trim((string)$this->request->post['phone']) : '';
             $code = isset($this->request->post['code']) ? trim((string)$this->request->post['code']) : '';
 
             if (empty($phone) || empty($code)) {
-                $json['error'] = 'Phone and code are required.';
+                $json['error'] = $this->language->get('text_otp_fields_required');
                 $this->outputJson($json);
                 return;
             }
@@ -117,7 +117,6 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
 
             $this->load->model('extension/kwtsms/module/kwtsms');
             $result = $this->model_extension_kwtsms_module_kwtsms->verifyOtp($normalized, $code);
-            $this->load->language('extension/kwtsms/module/kwtsms');
 
             if ($result['valid']) {
                 $this->session->data['kwtsms_otp_verified'] = $normalized;
@@ -141,7 +140,7 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
             }
         } catch (\Throwable $e) {
             $json['valid'] = false;
-            $json['message'] = 'An error occurred.';
+            $json['message'] = $this->language->get('text_otp_error');
         }
 
         $this->outputJson($json);
@@ -168,13 +167,18 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
         $this->load->language('extension/kwtsms/module/kwtsms');
 
         $data = [
-            'otp_send_url'     => $this->url->link('extension/kwtsms/module/kwtsms_otp.send'),
-            'otp_verify_url'   => $this->url->link('extension/kwtsms/module/kwtsms_otp.verify'),
-            'otp_status_url'   => $this->url->link('extension/kwtsms/module/kwtsms_otp.status'),
+            'otp_send_url'     => $this->url->link('extension/kwtsms/module/kwtsms_otp.send', 'language=' . $this->config->get('config_language'), true),
+            'otp_verify_url'   => $this->url->link('extension/kwtsms/module/kwtsms_otp.verify', 'language=' . $this->config->get('config_language'), true),
+            'otp_status_url'   => $this->url->link('extension/kwtsms/module/kwtsms_otp.status', 'language=' . $this->config->get('config_language'), true),
             'text_otp_title'   => $this->language->get('text_otp_title'),
             'text_otp_verify'  => $this->language->get('text_otp_verify'),
             'text_otp_resend'  => $this->language->get('text_otp_resend'),
             'text_otp_placeholder' => $this->language->get('text_otp_placeholder'),
+            'text_otp_phone_required' => $this->language->get('text_otp_phone_required'),
+            'text_otp_message' => $this->language->get('text_otp_message'),
+            'text_otp_resend_in' => $this->language->get('text_otp_resend_in'),
+            'text_otp_send_failed' => $this->language->get('text_otp_send_failed'),
+            'text_otp_error' => $this->language->get('text_otp_error'),
             'resend_cooldown'  => (int)($this->config->get('module_kwtsms_otp_resend_cooldown') ?: 60),
         ];
 
@@ -195,12 +199,17 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
 
         $data = [
             'mode'             => 'register',
-            'otp_send_url'     => $this->url->link('extension/kwtsms/module/kwtsms_otp.send'),
-            'otp_verify_url'   => $this->url->link('extension/kwtsms/module/kwtsms_otp.verify'),
+            'otp_send_url'     => $this->url->link('extension/kwtsms/module/kwtsms_otp.send', 'language=' . $this->config->get('config_language'), true),
+            'otp_verify_url'   => $this->url->link('extension/kwtsms/module/kwtsms_otp.verify', 'language=' . $this->config->get('config_language'), true),
             'text_otp_title'   => $this->language->get('text_otp_register_title'),
             'text_otp_verify'  => $this->language->get('text_otp_verify'),
             'text_otp_resend'  => $this->language->get('text_otp_resend'),
             'text_otp_placeholder' => $this->language->get('text_otp_placeholder'),
+            'text_otp_phone_required' => $this->language->get('text_otp_phone_required'),
+            'text_otp_message' => $this->language->get('text_otp_message'),
+            'text_otp_resend_in' => $this->language->get('text_otp_resend_in'),
+            'text_otp_send_failed' => $this->language->get('text_otp_send_failed'),
+            'text_otp_error' => $this->language->get('text_otp_error'),
             'resend_cooldown'  => (int)($this->config->get('module_kwtsms_otp_resend_cooldown') ?: 60),
         ];
 
@@ -221,14 +230,19 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
 
         $data = [
             'mode'                 => 'login',
-            'otp_send_url'         => $this->url->link('extension/kwtsms/module/kwtsms_otp.send'),
-            'otp_verify_url'       => $this->url->link('extension/kwtsms/module/kwtsms_otp.verify'),
-            'otp_login_send_url'   => $this->url->link('extension/kwtsms/module/kwtsms_otp.loginSendOtp'),
-            'otp_logout_url'       => $this->url->link('account/logout'),
+            'otp_send_url'         => $this->url->link('extension/kwtsms/module/kwtsms_otp.send', 'language=' . $this->config->get('config_language'), true),
+            'otp_verify_url'       => $this->url->link('extension/kwtsms/module/kwtsms_otp.verify', 'language=' . $this->config->get('config_language'), true),
+            'otp_login_send_url'   => $this->url->link('extension/kwtsms/module/kwtsms_otp.loginSendOtp', 'language=' . $this->config->get('config_language'), true),
+            'otp_logout_url'       => $this->url->link('account/logout', 'language=' . $this->config->get('config_language'), true),
             'text_otp_title'       => $this->language->get('text_otp_login_title'),
             'text_otp_verify'      => $this->language->get('text_otp_verify'),
             'text_otp_resend'      => $this->language->get('text_otp_resend'),
             'text_otp_placeholder' => $this->language->get('text_otp_placeholder'),
+            'text_otp_phone_required' => $this->language->get('text_otp_phone_required'),
+            'text_otp_message' => $this->language->get('text_otp_message'),
+            'text_otp_resend_in' => $this->language->get('text_otp_resend_in'),
+            'text_otp_send_failed' => $this->language->get('text_otp_send_failed'),
+            'text_otp_error' => $this->language->get('text_otp_error'),
             'resend_cooldown'      => (int)($this->config->get('module_kwtsms_otp_resend_cooldown') ?: 60),
         ];
 
@@ -242,6 +256,7 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
      */
     public function loginSendOtp(): void {
         $json = [];
+        $this->load->language('extension/kwtsms/module/kwtsms');
 
         try {
             if (!$this->config->get('module_kwtsms_status') || !$this->config->get('module_kwtsms_username') || !$this->config->get('module_kwtsms_otp_login_enabled')) {
@@ -291,7 +306,7 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
 
             $otp = $this->model_extension_kwtsms_module_kwtsms->requestOtp($normalized, $ip, $maxPhone, $maxIp, $codeLength, $expiryMinutes, $cooldown);
             if ($otp === null) {
-                $json['error'] = 'Too many requests. Please try again later.';
+                $json['error'] = $this->language->get('text_otp_rate_limit');
                 $this->outputJson($json);
                 return;
             }
@@ -306,7 +321,7 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
                 return;
             }
 
-            $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('otp_verification', 'en');
+            $template = $this->model_extension_kwtsms_module_kwtsms->getTemplate('otp_verification', $this->smsLanguage());
             if (empty($template)) {
                 $template = 'Your verification code for {store_name} is: {otp_code}. Valid for {expiry_minutes} minutes.';
             }
@@ -427,6 +442,11 @@ class KwtsmsOtp extends \Opencart\System\Engine\Controller {
 
     private function clearLoginPending(): void {
         unset($this->session->data['kwtsms_otp_login_pending']);
+    }
+
+    /** The code goes out in the language the shopper is reading, like the order messages. */
+    private function smsLanguage(): string {
+        return str_starts_with((string)$this->config->get('config_language'), 'ar') ? 'ar' : 'en';
     }
 
     private function outputJson(array $json): void {

@@ -167,6 +167,18 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         // Order statuses: full list from localisation model
         $data['order_statuses'] = $this->model_localisation_order_status->getOrderStatuses();
 
+        // The names in the database are English: show them in the admin language
+        $statusNames = array_column($data['order_statuses'], 'name', 'order_status_id');
+        foreach ($data['templates'] as &$template) {
+            $statusId = (int)substr($template['event_type'], strlen('order_status_'));
+            if (isset($statusNames[$statusId])) {
+                $template['name'] = $this->language->get('text_event_order_status') . ': ' . $statusNames[$statusId];
+            } elseif ($this->language->get('text_event_' . $template['event_type']) !== 'text_event_' . $template['event_type']) {
+                $template['name'] = $this->language->get('text_event_' . $template['event_type']);
+            }
+        }
+        unset($template);
+
         // Load layout components
         $data['header']      = $this->load->controller('common/header');
         $data['column_left'] = $this->load->controller('common/column_left');
@@ -316,9 +328,9 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
             `event_type` = 'abandoned_cart',
             `name` = 'Abandoned Cart Reminder',
             `body_en` = 'Hi {customer_name}, you left items in your cart at {store_name}. Complete your order now! Cart total: {order_total}.',
-            `body_ar` = '{customer_name} مرحبا، لديك منتجات في سلة التسوق في {store_name}. أكمل طلبك الان! المجموع: {order_total}.',
+            `body_ar` = 'مرحبا {customer_name}، لديك منتجات في سلة التسوق في {store_name}. أكمل طلبك الان! المجموع: {order_total}.',
             `default_en` = 'Hi {customer_name}, you left items in your cart at {store_name}. Complete your order now! Cart total: {order_total}.',
-            `default_ar` = '{customer_name} مرحبا، لديك منتجات في سلة التسوق في {store_name}. أكمل طلبك الان! المجموع: {order_total}.',
+            `default_ar` = 'مرحبا {customer_name}، لديك منتجات في سلة التسوق في {store_name}. أكمل طلبك الان! المجموع: {order_total}.',
             `placeholders` = '{customer_name}, {store_name}, {order_total}, {products_summary}, {date}',
             `sort_order` = 500");
 
@@ -353,7 +365,7 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
             'module_kwtsms_admin_paid_statuses'            => '[2]',
             'module_kwtsms_admin_problem_statuses'         => '[7,11,13]',
             'module_kwtsms_template_customer_order_en'     => 'Hi {customer_name}, your order #{order_id} status has been updated to: {order_status}. Thank you for shopping at {store_name}.',
-            'module_kwtsms_template_customer_order_ar'     => '{customer_name} مرحبا، تم تحديث حالة طلبك رقم #{order_id} الى: {order_status}. شكرا لتسوقك في {store_name}.',
+            'module_kwtsms_template_customer_order_ar'     => 'مرحبا {customer_name}، تم تحديث حالة طلبك رقم #{order_id} الى: {order_status}. شكرا لتسوقك في {store_name}.',
             'module_kwtsms_template_admin_paid_en'         => 'New paid order #{order_id} from {customer_name}. Total: {order_total}. Date: {date}.',
             'module_kwtsms_template_admin_problem_en'      => 'Order #{order_id} status changed to {order_status}. Customer: {customer_name}. Total: {order_total}.',
             'module_kwtsms_low_stock_threshold'             => 5,

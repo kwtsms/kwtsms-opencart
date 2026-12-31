@@ -1,6 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.0] - 2027-01-01
+
+### Changed
+- All admin texts are in Arabic when the admin language is Arabic.
+- Login and checkout code windows, their messages and the code SMS are in Arabic when the shop page is in Arabic.
+- Alerts to the shop owner are in Arabic when the admin language is Arabic.
+- An Arabic SMS can use more credits than an English one. This is also true for the code SMS.
+- New installs: the Arabic texts start with the greeting, then the name.
 
 ## [1.3.0] - 2026-12-30
 
