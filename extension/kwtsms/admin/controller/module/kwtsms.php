@@ -167,6 +167,18 @@ class Kwtsms extends \Opencart\System\Engine\Controller {
         // Order statuses: full list from localisation model
         $data['order_statuses'] = $this->model_localisation_order_status->getOrderStatuses();
 
+        // The names in the database are English: show them in the admin language
+        $statusNames = array_column($data['order_statuses'], 'name', 'order_status_id');
+        foreach ($data['templates'] as &$template) {
+            $statusId = (int)substr($template['event_type'], strlen('order_status_'));
+            if (isset($statusNames[$statusId])) {
+                $template['name'] = $this->language->get('text_event_order_status') . ': ' . $statusNames[$statusId];
+            } elseif ($this->language->get('text_event_' . $template['event_type']) !== 'text_event_' . $template['event_type']) {
+                $template['name'] = $this->language->get('text_event_' . $template['event_type']);
+            }
+        }
+        unset($template);
+
         // Load layout components
         $data['header']      = $this->load->controller('common/header');
         $data['column_left'] = $this->load->controller('common/column_left');

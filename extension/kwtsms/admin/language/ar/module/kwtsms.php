@@ -143,6 +143,12 @@ $_['text_event_admin_new_customer']  = 'تنبيه تسجيل عميل جديد'
 $_['text_event_low_stock']           = 'تنبيه مخزون منخفض';
 $_['text_event_admin_new_review']    = 'تنبيه تقييم منتج جديد';
 $_['text_event_admin_return_request'] = 'تنبيه طلب إرجاع';
+$_['text_event_order_status_change'] = 'رسالة حالة الطلب للعميل (الافتراضية)';
+$_['text_event_order_status'] = 'حالة الطلب';
+$_['text_event_admin_new_order'] = 'تنبيه طلب مدفوع جديد';
+$_['text_event_admin_problem_order'] = 'تنبيه مشكلة في الطلب';
+$_['text_event_otp_verification'] = 'رمز التحقق';
+$_['text_event_abandoned_cart'] = 'تذكير السلة المتروكة';
 
 // Templates - Categories
 $_['text_template_category_order']    = 'إشعارات الطلبات';
